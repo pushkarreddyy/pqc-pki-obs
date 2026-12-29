@@ -57,131 +57,88 @@ flowchart TB
     classDef sink fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff
     classDef artifact fill:#172554,stroke:#93c5fd,stroke-width:2px,stroke-dasharray:4 2,color:#eff6ff
 
-    subgraph SG_SYNC["1. Offline Authority Sync — main.go sync-ccadb"]
-        direction LR
-        SRC_CCADB["`CCADB Feeds
-        V5 CSV, 1990-2020 PEMs
-        Mozilla Intermediates`"]:::sync
-        SRC_CDN["`CDN IP Feeds
-        Cloudflare v4/v6
-        AWS CloudFront, Fastly`"]:::sync
-        SYNC_GATE["`**SHA-256 and Trust Filter**
-        Verify PEM digests vs CSV
-        Drop Revoked and Expired
-        Block HTTPS downgrades`"]:::sync
+    subgraph SG_TOP["1 and 2. Authority Sync, Target Intake and Scheduler — main.go and scan.go"]
+        SYNC["`**sync-ccadb SHA-256 and Validity Gate**
+        CCADB V5, 1990-2020 PEMs, Mozilla Intermediates
+        Cloudflare, CloudFront, Fastly CIDRs
+        Verify digests, drop Revoked and Expired`"]:::sync
         B_CCADB[("`data/ccadb-bundle.json
-        4 Root Stores + Intermediates`")]:::artifact
+        Chrome, Apple, MS, Mozilla Roots`")]:::artifact
         B_CDN[("`data/cdn-cidrs.json
-        Provider CIDR Maps`")]:::artifact
+        Normalized CDN CIDRs`")]:::artifact
 
-        SRC_CCADB --> SYNC_GATE
-        SRC_CDN --> SYNC_GATE
-        SYNC_GATE --> B_CCADB
-        SYNC_GATE --> B_CDN
-    end
-
-    subgraph SG_SCHED["2. Intake, Opt-Out Filter and Scheduler — scan.go and main.go"]
-        direction LR
-        IN_CSV["`targets.csv
+        INTAKE["`**targets.csv + exclude.txt**
         BOM strip, validateCheckDomain
-        Lowercase and domain dedup`"]:::sched
-        IN_EXC["`exclude.txt
-        BOM strip, exact domain vs
-        leading-dot suffix rules`"]:::sched
-        POOL["`**Worker Pool — scan**
-        1 to 32 workers, TCP 443
-        Max 1 in-flight per host`"]:::sched
-        CLI_CHK["`**check Subcommand**
-        Single-host Probe/PKI/CDN
-        Stdout JSON + optional CBOM`"]:::sched
+        Exact host vs .suffix rules
+        Count targets_excluded`"]:::sched
+        POOL["`**Scheduler and Single-Host Entry**
+        scan: 1..32 workers, max 1/host, TCP 443
+        check: direct host (skips retry, outputs JSON)`"]:::sched
 
-        IN_CSV --> POOL
-        IN_EXC -.->|"Count targets_excluded"| POOL
+        SYNC -->|"writeJSONAtomic"| B_CCADB
+        SYNC -->|"writeJSONAtomic"| B_CDN
+        INTAKE -->|"Filtered active targets"| POOL
     end
 
     subgraph SG_PROBE["3. SSRF-Guarded Causal TLS Engine — probe.go"]
-        direction LR
-        SSRF["`**SSRF and IP Pinning Gate**
-        ValidatePublicAddr
+        SSRF["`**SSRF Guard and IP Pinning**
+        ValidatePublicAddr, Dialer.Control check
         Skip IPv4 DNS64 64:ff9b::/96
-        Dialer.Control socket re-check`"]:::probe
-        PROBES["`**Spaced Probes A..D**
+        Pin 1st responding IP across up to 3`"]:::probe
+        PROBES["`**Spaced Probes A..D + connSniffer**
         min 500ms floor or --spacing 0s
-        A: Classical 1.2-1.3
-        B: Hybrid X25519MLKEM768
-        C: Strict PQ, D: TLS 1.2`"]:::probe
-        SNIFF["`**connSniffer Wire Tap**
-        ClientHello above 1460B flag
-        HRR Random, Alert 0x15, Non-TLS`"]:::probe
+        ClientHello above 1460B, HRR, Alerts, Non-TLS
+        A: Classical, B: Hybrid 0x11ec, C: PQ, D: 1.2`"]:::probe
         PROBE_OUT(["`**ProbeResult**
         pqc_kex_status, downgrade_surface
         pinned_ip, PeerCerts, LegacyTLS12`"]):::probe
 
-        SSRF -->|"Pin first of up to 3 IPs"| PROBES
-        PROBES <-->|"Tap net.Conn Read/Write"| SNIFF
-        PROBES --> PROBE_OUT
+        SSRF --> PROBES --> PROBE_OUT
     end
 
     subgraph SG_POST["4. Intertwined Post-Handshake Analysis — pki.go and cdn.go"]
-        direction TB
-        PKI_POOL["`**Wire vs CCADB Pools**
-        4 isolated CertPools
-        Flag server_chain_incomplete`"]:::pki
-        AIA_CHK{"Failed store and --aia-fetch?"}:::pki
-        AIA_FETCH["`**SSRF-Safe AIA Rescue**
-        depth 2, 4 reqs, 64 KiB
-        3 redirects, 3s, CA-only`"]:::pki
-        PKI_RULES["`**2027 P-256, SC-081v3, India**
-        Win 02-23 root-only
-        Browsers 03-15 any-CA
-        Apple 01-15 signing
-        SC-081v3 +1s, CCA Sec 3.4`"]:::pki
+        PKI_POOL["`**Wire vs CCADB Pools + Optional AIA Rescue**
+        Isolated Chrome, Apple, MS, Mozilla CertPools
+        Flag incomplete wire chain; if --aia-fetch and failed:
+        fetch CA certs (depth max 2, 4 reqs, 64 KiB, 3 redirs, 3s)`"]:::pki
+        PKI_RULES["`**2027 P-256, SC-081v3 and India Rules**
+        Win 02-23 root-only, Browsers 03-15 any-CA
+        Apple 01-15 direct-issuer signing check
+        SC-081v3 +1s math, CCA Sec 3.4, CERT-In notes`"]:::pki
 
         CDN_ATTR["`**5-Signal CDN Attribution**
         1. CIDR LPM, 2. Cymru ASN
-        3. CNAME, 4. Pinned HEAD
+        3. CNAME label, 4. Pinned HEAD
         5. Tier-2 Cert Meta`"]:::cdn
         CDN_OUT(["`**TerminationLayer**
         EDGE_CDN_TERMINATED
         CLOUD_IAAS_OR_LB
         ORIGIN_OR_SELF_HOSTED`"]):::cdn
 
-        PKI_POOL --> AIA_CHK
-        AIA_CHK -->|"Yes with AIA URL"| AIA_FETCH
-        AIA_FETCH -->|"Re-verify fullPool"| PKI_RULES
-        AIA_CHK -->|"No"| PKI_RULES
+        PKI_POOL --> PKI_RULES
         CDN_ATTR --> CDN_OUT
     end
 
-    subgraph SG_RETRY["5. Confirmation Retry and Preservation — scan.go"]
-        direction LR
-        RETRY_GATE{"Unreachable, MTU drop, or P-256 blocked?"}:::retry
-        RETRY_WAIT["`**Pass 2 Re-Verification**
-        Wait --retry-wait 30s
-        Re-run Probe, PKI, CDN`"]:::retry
-        RETRY_PRESERVE{"Pass 1 Blocked and Pass 2 Unreachable?"}:::retry
-        KEEP_P1["`**Restore Pass 1 PKI**
-        retry_confirmed false
-        Append RETRY_PASS2_UNREACHABLE`"]:::retry
+    subgraph SG_RETRY["5. Confirmation Retry and Pass-1 Preservation — scan.go"]
+        RETRY_GATE{"Unreachable, MTU drop, or p256_any_blocked?"}:::retry
+        RETRY_PASS["`**Pass 2 after --retry-wait 30s**
+        Re-run Probe, PKI, CDN; if Pass 1 Blocked
+        and Pass 2 Unreachable: preserve Pass 1 PKI,
+        retry_confirmed false, RETRY_PASS2_UNREACHABLE`"]:::retry
 
-        RETRY_GATE -->|"Yes"| RETRY_WAIT
-        RETRY_WAIT --> RETRY_PRESERVE
-        RETRY_PRESERVE -->|"Yes"| KEEP_P1
+        RETRY_GATE -->|"Yes"| RETRY_PASS
     end
 
     subgraph SG_SINK["6. Split Telemetry, CycloneDX 1.7 CBOM and Static UI — cbom.go and web"]
-        direction LR
-        CONVERGE["`**buildScanSummary**
-        Split EDGE_CDN_TERMINATED
-        vs Non-CDN Origin, sort by host`"]:::sink
-        CBOM["`**GenerateCBOM 1.7**
-        Dedup Raw vs TBS hashes
-        SPKI keys, combiner edges`"]:::sink
-        O_JSONL[("`runs/latest.jsonl
-        Atomic JSONL`")]:::artifact
+        CONVERGE["`**buildScanSummary and Sorted Targets**
+        Split EDGE_CDN_TERMINATED vs Non-CDN Origin
+        Produce overall, non_cdn_origin, by_cohort`"]:::sink
+        CBOM["`**GenerateCBOM CycloneDX 1.7**
+        Dedup Raw vs TBS hashes, SPKI keys
+        Combiner to ML-KEM and ECDH`"]:::sink
+        O_JSONL[("`runs/latest.jsonl`")]:::artifact
         O_JSON[("`web/data/latest.json
-        summary.overall, non_cdn_origin
-        by_cohort, provenance`")]:::artifact
+        Split metrics + provenance`")]:::artifact
         O_CBOM[("`web/data/cbom.json
         bom-1.7.schema.json`")]:::artifact
         UI["`**Static UI — web/index.html**
@@ -190,32 +147,27 @@ flowchart TB
 
         CONVERGE --> O_JSONL
         CONVERGE --> O_JSON
-        CONVERGE --> CBOM
-        CBOM --> O_CBOM
+        CONVERGE --> CBOM --> O_CBOM
         O_JSON -->|"fetch latest.json"| UI
         O_CBOM -.->|"Inspect/download link"| UI
     end
 
-    B_CCADB -->|"Preload StorePools at startup"| POOL
-    B_CDN -->|"Preload CDNMatcher at startup"| POOL
-    B_CCADB -.->|"ccadb_sha256 provenance"| O_JSON
-    B_CDN -.->|"cdn_cidrs_sha256 provenance"| O_JSON
+    B_CCADB -->|"BuildStorePools (no OS store)"| PKI_POOL
+    B_CDN -->|"NewCDNMatcher (LPM)"| CDN_ATTR
+    B_CCADB -.->|"ccadb_sha256"| O_JSON
+    B_CDN -.->|"cdn_cidrs_sha256"| O_JSON
 
     POOL --> SSRF
-    CLI_CHK -->|"Single-host path, skips retry"| SSRF
-
-    PROBE_OUT -->|"PeerCerts, TLS13, LegacyTLS12"| PKI_POOL
+    PROBE_OUT -->|"PeerCerts, TLS13, LegacyTLS12, PQCStatus"| PKI_POOL
     PROBE_OUT -->|"pinned_ip, PeerCerts, Domain"| CDN_ATTR
     PROBE_OUT -->|"PQCStatus"| RETRY_GATE
     PKI_RULES -->|"p256_any_blocked"| RETRY_GATE
 
-    RETRY_GATE -->|"No"| CONVERGE
-    RETRY_PRESERVE -->|"No"| CONVERGE
-    KEEP_P1 --> CONVERGE
+    RETRY_GATE -->|"No, healthy Pass 1"| CONVERGE
+    RETRY_PASS --> CONVERGE
     CDN_OUT -->|"Edge vs Origin split"| CONVERGE
 
-    style SG_SYNC fill:transparent,stroke:#60a5fa,stroke-width:1.5px,stroke-dasharray:5 3
-    style SG_SCHED fill:transparent,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_TOP fill:transparent,stroke:#60a5fa,stroke-width:1.5px,stroke-dasharray:5 3
     style SG_PROBE fill:transparent,stroke:#34d399,stroke-width:1.5px,stroke-dasharray:5 3
     style SG_POST fill:transparent,stroke:#a78bfa,stroke-width:1.5px,stroke-dasharray:5 3
     style SG_RETRY fill:transparent,stroke:#fb7185,stroke-width:1.5px,stroke-dasharray:5 3
