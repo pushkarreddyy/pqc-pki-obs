@@ -1,5 +1,13 @@
 # pqc-pki-obs
 
+[![CI](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/ci.yml/badge.svg)](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/pushkarreddyy/pqc-pki-obs)](https://github.com/pushkarreddyy/pqc-pki-obs/releases)
+[![Go 1.27.5](https://img.shields.io/badge/Go-1.27.5%20%28CGO__ENABLED%3D0%29-00ADD8?logo=go&logoColor=white)](go.mod)
+[![CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-0F4C81)](cbom.go)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[Architecture](#architecture--zero-dependency-stack) · [Decision Graphs](#decision-trees--cyclonedx-17-dependency-graph) · [Probe Matrix](#causal-tls-probe-matrix) · [2027 P-256 & SC-081v3](#multi-program-2027-p-256-ca-distrust-sc-081v3--india-policy-checks) · [CDN Split](#5-signal-cdn-edge-vs-origin-attribution--split-reporting) · [CBOM](#cyclonedx-17-ecma-424-2nd-edition-cbom-export) · [Quickstart](#reproducible-cli-quickstart)
+
 **Post-Quantum TLS & 2027 WebPKI Transition Observatory** — a single-binary, standard-library-only Go (`1.27.5`, `CGO_ENABLED=0`) measurement tool for auditing post-quantum hybrid key exchange, legacy TLS 1.2 downgrade exposure, CDN edge termination masking, 2027 ECDSA P-256 CA distrust paths, CA/Browser Forum `SC-081v3` certificate lifetimes, and CycloneDX 1.7 Cryptographic Bills of Materials (CBOM).
 
 ## Problem Statement
@@ -394,6 +402,28 @@ Flags:
 ./pqc-pki-obs check --ccadb data/ccadb-bundle.json --cdn-cidrs data/cdn-cidrs.json --cbom runs/check-cbom.json pq.cloudflareresearch.com
 ```
 
+Trimmed excerpt from live run (`2026-12-29` UTC) showing why separating probe telemetry, multi-path CCADB verification, and CDN attribution matters on a single endpoint:
+
+```json
+{
+  "host": "pq.cloudflareresearch.com",
+  "pqc_kex_status": "PQC_HYBRID_PREFERRED",
+  "negotiated_group_name": "X25519MLKEM768",
+  "downgrade_surface": "TLS12_FALLBACK_ACCEPTED",
+  "probe_b": { "wire": { "client_hello_bytes": 1541, "multi_segment_client_hello": true } },
+  "pki": {
+    "leaf_issuer": "CN=WE1,O=Google Trust Services,C=US",
+    "windows_2027_02_23": "CROSS_SIGN_SURVIVES_MIXED_PATHS",
+    "chrome_2027_03_15": "BLOCKED_P256_CA",
+    "edge_2027_03_15": "BLOCKED_P256_CA",
+    "firefox_2027_03_15": "BLOCKED_P256_CA",
+    "apple_2027_03_15": "BLOCKED_P256_CA",
+    "sc081_compliance": "COMPLIANT_WITH_ISSUANCE_TIER"
+  },
+  "cdn": { "termination_layer": "EDGE_CDN_TERMINATED", "origin_pqc_visibility": "MASKED_BY_CDN_EDGE", "attributed_provider": "cloudflare" }
+}
+```
+
 Flags:
 - `--timeout <dur>` (default `8s`)
 - `--fast` (default `false`, skip Probes C and D)
@@ -470,3 +500,11 @@ CGO_ENABLED=0 go test -tags=live -v ./...
 Domain exclusions are configured in [`exclude.txt`](exclude.txt) using case-insensitive exact hostnames (`example.com`) or leading-dot wildcard suffixes (`.example.com`). Excluded domains are skipped before any DNS or TLS dial and counted in `provenance.targets_excluded`.
 
 Domain owners or authorized administrators requesting addition to [`exclude.txt`](exclude.txt) or a post-remediation verification re-scan can submit [`.github/ISSUE_TEMPLATE/opt-out-or-rescan.yml`](.github/ISSUE_TEMPLATE/opt-out-or-rescan.yml).
+
+---
+
+## Contributing, Security & License
+
+- **License**: [MIT](LICENSE)
+- **Security Policy & Safeguards**: [SECURITY.md](SECURITY.md)
+- **Contributor Guidelines**: [CONTRIBUTING.md](CONTRIBUTING.md)
