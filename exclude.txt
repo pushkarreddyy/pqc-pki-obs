@@ -1,0 +1,14 @@
+# pqc-pki-obs Domain Opt-Out Blocklist
+#
+# Domains listed in this file are excluded from automated observation scans
+# and counted under provenance.targets_excluded in latest.json.
+#
+# Format rules (one entry per line, case-insensitive):
+#   - Exact hostname: matches that single domain only
+#       # blocked.example.invalid
+#   - Leading-dot suffix: matches the apex domain and all subdomains
+#       # .internal.invalid
+#   - Blank lines and lines starting with '#' are ignored.
+#
+# Domain owners or administrators wishing to request removal or a post-remediation
+# re-scan can open an issue using .github/ISSUE_TEMPLATE/opt-out-or-rescan.yml.

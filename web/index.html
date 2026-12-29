@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="text-scale" content="scale">
+  <title>pqc-pki-obs — Post-Quantum TLS &amp; 2027 WebPKI Transition Observatory</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f6f8fa;
+      --bg-dark: #0d1117;
+      --surface-light: #ffffff;
+      --surface-dark: #161b22;
+      --surface-alt-light: #eef2f6;
+      --surface-alt-dark: #1f2630;
+      --text-light: #17202a;
+      --text-dark: #e6edf3;
+      --muted-light: #4b5563;
+      --muted-dark: #9ca8b7;
+      --border-light: #cfd8e3;
+      --border-dark: #323c4a;
+      --accent-light: #0f4c81;
+      --accent-dark: #58a6ff;
+      --accent-ink-light: #ffffff;
+      --accent-ink-dark: #09131f;
+
+      --ok-bg-light: #e6f4ea;
+      --ok-bg-dark: #132d1f;
+      --ok-fg-light: #0f5132;
+      --ok-fg-dark: #7ee787;
+      --ok-bd-light: #86c79c;
+      --ok-bd-dark: #2ea043;
+
+      --warn-bg-light: #fff6db;
+      --warn-bg-dark: #2f2308;
+      --warn-fg-light: #7a4b00;
+      --warn-fg-dark: #f2cc60;
+      --warn-bd-light: #d9a441;
+      --warn-bd-dark: #bb8009;
+
+      --bad-bg-light: #fde8e8;
+      --bad-bg-dark: #361619;
+      --bad-fg-light: #8b1c1c;
+      --bad-fg-dark: #ff8b8b;
+      --bad-bd-light: #d98282;
+      --bad-bd-dark: #da3633;
+
+      --neutral-bg-light: #edf1f5;
+      --neutral-bg-dark: #212832;
+      --neutral-fg-light: #334155;
+      --neutral-fg-dark: #b6c2cf;
+      --neutral-bd-light: #b8c4d2;
+      --neutral-bd-dark: #485363;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+
+      --ok-bg: var(--ok-bg-light);
+      --ok-fg: var(--ok-fg-light);
+      --ok-bd: var(--ok-bd-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-fg: var(--warn-fg-light);
+      --warn-bd: var(--warn-bd-light);
+      --bad-bg: var(--bad-bg-light);
+      --bad-fg: var(--bad-fg-light);
+      --bad-bd: var(--bad-bd-light);
+      --neutral-bg: var(--neutral-bg-light);
+      --neutral-fg: var(--neutral-fg-light);
+      --neutral-bd: var(--neutral-bd-light);
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 0.5rem;
+      --focus-ring: 2px solid var(--accent);
+      scrollbar-color: var(--muted) var(--surface-alt);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+
+        --ok-bg: var(--ok-bg-dark);
+        --ok-fg: var(--ok-fg-dark);
+        --ok-bd: var(--ok-bd-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-fg: var(--warn-fg-dark);
+        --warn-bd: var(--warn-bd-dark);
+        --bad-bg: var(--bad-bg-dark);
+        --bad-fg: var(--bad-fg-dark);
+        --bad-bd: var(--bad-bd-dark);
+        --neutral-bg: var(--neutral-bg-dark);
+        --neutral-fg: var(--neutral-fg-dark);
+        --neutral-bd: var(--neutral-bd-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+
+        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
+        --ok-fg: light-dark(var(--ok-fg-light), var(--ok-fg-dark));
+        --ok-bd: light-dark(var(--ok-bd-light), var(--ok-bd-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-fg: light-dark(var(--warn-fg-light), var(--warn-fg-dark));
+        --warn-bd: light-dark(var(--warn-bd-light), var(--warn-bd-dark));
+        --bad-bg: light-dark(var(--bad-bg-light), var(--bad-bg-dark));
+        --bad-fg: light-dark(var(--bad-fg-light), var(--bad-fg-dark));
+        --bad-bd: light-dark(var(--bad-bd-light), var(--bad-bd-dark));
+        --neutral-bg: light-dark(var(--neutral-bg-light), var(--neutral-bg-dark));
+        --neutral-fg: light-dark(var(--neutral-fg-light), var(--neutral-fg-dark));
+        --neutral-bd: light-dark(var(--neutral-bd-light), var(--neutral-bd-dark));
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      background-color: var(--bg);
+      color: var(--text);
+      accent-color: var(--accent);
+    }
+
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .shell {
+      max-inline-size: 92rem;
+      margin-inline: auto;
+      padding-inline: clamp(0.875rem, 2.5vw, 1.75rem);
+      padding-block: 1.25rem 2.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.125rem;
+    }
+
+    .hero {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.875rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.95rem);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    h2 {
+      margin: 0 0 0.625rem;
+      font-size: 1.05rem;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      max-inline-size: 68ch;
+      font-size: 0.94rem;
+    }
+
+    .guarantee-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background-color: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .btn-link,
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.75rem;
+      min-block-size: 2.25rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background-color: var(--surface-alt);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .btn-link:hover {
+      border-color: var(--accent);
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 0.75rem;
+    }
+
+    .deadline-card {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      padding: 0.75rem 0.875rem;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .deadline-date {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .deadline-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .deadline-delta {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .clock-note {
+      margin: 0.5rem 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .empty-banner {
+      border: 2px solid var(--warn-bd);
+      background-color: var(--warn-bg);
+      color: var(--text);
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .empty-banner h2 {
+      margin: 0;
+      color: var(--warn-fg);
+    }
+
+    .cmd-list {
+      margin: 0;
+      padding-inline-start: 1.25rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    code,
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    .cmd-code {
+      display: inline-block;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.35rem;
+      padding: 0.3rem 0.55rem;
+      overflow-wrap: anywhere;
+    }
+
+    .provenance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 0.65rem 1rem;
+    }
+
+    .meta-item {
+      display: grid;
+      gap: 0.15rem;
+      min-inline-size: 0;
+    }
+
+    .meta-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      overflow-wrap: anywhere;
+    }
+
+    .view-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+      padding: 0.25rem;
+    }
+
+    .seg-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 0.35rem;
+      padding: 0.45rem 0.8rem;
+      min-block-size: 2.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .scope-note {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .summary-groups {
+      display: grid;
+      gap: 0.875rem;
+    }
+
+    .kpi-group-title {
+      margin: 0 0 0.45rem;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+      gap: 0.5rem;
+    }
+
+    .kpi-tile {
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      padding: 0.6rem 0.7rem;
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .kpi-name {
+      font-size: 0.78rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.25rem;
+      min-inline-size: 0;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .field select,
+    .field input {
+      inline-size: 100%;
+      min-block-size: 2.35rem;
+      padding: 0.4rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background-color: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+    }
+
+    .filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-block-start: 0.75rem;
+    }
+
+    .btn-secondary {
+      min-block-size: 2.25rem;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background-color: var(--surface-alt);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(72dvh, 720px);
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+      background-color: var(--surface);
+      scrollbar-gutter: stable;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      inline-size: 100%;
+      min-inline-size: 76rem;
+      font-size: 0.82rem;
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.65rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--surface-alt);
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0.48rem 0.6rem;
+      text-align: start;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    thead th {
+      font-weight: 700;
+      font-size: 0.78rem;
+      background-color: var(--surface-alt);
+    }
+
+    thead th:has(> button) {
+      padding: 0;
+    }
+
+    thead th button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      inline-size: 100%;
+      min-block-size: 2.35rem;
+      padding: 0.45rem 0.6rem;
+      border: 0;
+      background: transparent;
+      text-align: start;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    thead th button:hover {
+      background-color: var(--surface);
+    }
+
+    .sort-indicator {
+      display: inline-block;
+      min-inline-size: 0.9rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .sort-indicator::after {
+      content: "↕";
+    }
+
+    th[aria-sort="ascending"] .sort-indicator {
+      color: var(--accent);
+    }
+
+    th[aria-sort="ascending"] .sort-indicator::after {
+      content: "↑";
+    }
+
+    th[aria-sort="descending"] .sort-indicator {
+      color: var(--accent);
+    }
+
+    th[aria-sort="descending"] .sort-indicator::after {
+      content: "↓";
+    }
+
+    thead th:first-child {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 3;
+      background-color: var(--surface-alt);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background-color: var(--surface);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) td {
+      background-color: var(--surface);
+    }
+
+    tbody tr:nth-child(even) th {
+      background-color: var(--surface);
+    }
+
+    tbody tr:hover th,
+    tbody tr:hover td {
+      background-color: var(--surface-alt);
+    }
+
+    tbody tr {
+      view-transition-name: match-element;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.16rem 0.48rem;
+      border-radius: 0.3rem;
+      border: 1px solid var(--neutral-bd);
+      background-color: var(--neutral-bg);
+      color: var(--neutral-fg);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .badge-ok {
+      border-color: var(--ok-bd);
+      background-color: var(--ok-bg);
+      color: var(--ok-fg);
+    }
+
+    .badge-warn {
+      border-color: var(--warn-bd);
+      background-color: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+
+    .badge-bad {
+      border-color: var(--bad-bd);
+      background-color: var(--bad-bg);
+      color: var(--bad-fg);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    @media (forced-colors: active) {
+      .card,
+      .deadline-card,
+      .kpi-tile,
+      .badge,
+      .btn-link,
+      .btn-secondary,
+      .seg-btn[aria-pressed="true"],
+      .table-wrapper,
+      .empty-banner {
+        border: 1px solid CanvasText;
+      }
+
+      .seg-btn[aria-pressed="true"] {
+        outline: 2px solid Highlight;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="card hero">
+      <div class="hero-top">
+        <div>
+          <h1>pqc-pki-obs Observatory</h1>
+          <p class="subtitle">
+            Reproducible wire-level measurement of TLS post-quantum hybrid key exchange,
+            legacy downgrade exposure, CDN edge termination masking, 2027 P-256 CA distrust paths, and SC-081v3 lifecycle tiers.
+          </p>
+        </div>
+        <div class="header-actions">
+          <span class="guarantee-pill">Auditability Guarantee: Categorical enums only — no synthetic 0-100 or A-F scores</span>
+          <a class="btn-link" href="./data/latest.json">Inspect latest.json</a>
+          <a class="btn-link" href="./data/cbom.json" download="cbom.json">Download / Inspect cbom.json</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="countdown-heading">
+      <h2 id="countdown-heading">2027 P-256 CA Distrust &amp; SC-081v3 Cutoff Deadlines (UTC)</h2>
+      <div class="countdown-grid" id="countdown-grid"></div>
+      <p class="clock-note" id="clock-note">UTC reference clock initializing…</p>
+    </section>
+
+    <section id="empty-state" class="card empty-banner" hidden aria-live="polite">
+      <h2>No scan dataset found at ./data/latest.json</h2>
+      <p id="empty-reason" class="subtitle"></p>
+      <p>Generate a real CCADB/CDN reference bundle and run a scan before viewing observatory metrics:</p>
+      <ol class="cmd-list">
+        <li><code class="cmd-code">go run . sync-ccadb --out data/ccadb-bundle.json --cdn-out data/cdn-cidrs.json</code></li>
+        <li><code class="cmd-code">go run . scan --targets targets.csv</code></li>
+      </ol>
+      <p class="muted">
+        Zero synthetic or placeholder host records are rendered when <code>./data/latest.json</code> is absent.
+      </p>
+    </section>
+
+    <div id="dashboard-content" hidden>
+      <section class="card" aria-labelledby="provenance-heading">
+        <h2 id="provenance-heading">Snapshot Provenance &amp; Configuration</h2>
+        <div class="provenance-grid" id="provenance-grid"></div>
+      </section>
+
+      <section class="card" aria-labelledby="summary-heading">
+        <div class="view-bar">
+          <div>
+            <h2 id="summary-heading">Posture Summary</h2>
+            <p class="scope-note" id="summary-scope-note"></p>
+          </div>
+          <div class="segmented" role="group" aria-label="Termination layer summary view">
+            <button type="button" class="seg-btn" id="view-overall" aria-pressed="true">
+              Overall (Edge + Origin)
+            </button>
+            <button type="button" class="seg-btn" id="view-non-cdn" aria-pressed="false">
+              Non-CDN Origin-Terminated Only
+            </button>
+          </div>
+        </div>
+        <div class="summary-groups" id="summary-groups"></div>
+      </section>
+
+      <section class="card" aria-labelledby="filters-heading">
+        <h2 id="filters-heading">Audit Filters &amp; Target Matrix</h2>
+        <div class="filters-grid">
+          <div class="field">
+            <label for="filter-cohort">Cohort</label>
+            <select id="filter-cohort">
+              <option value="">All cohorts</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-pqc">PQC Status</label>
+            <select id="filter-pqc">
+              <option value="">All PQC statuses</option>
+              <option value="PQC_HYBRID_PREFERRED">PQC_HYBRID_PREFERRED</option>
+              <option value="PQC_SUPPORTED_NOT_PREFERRED">PQC_SUPPORTED_NOT_PREFERRED</option>
+              <option value="CLASSICAL_TLS13_ONLY">CLASSICAL_TLS13_ONLY</option>
+              <option value="CLASSICAL_TLS12_ONLY">CLASSICAL_TLS12_ONLY</option>
+              <option value="PQC_MIDDLEBOX_OR_MTU_DROP">PQC_MIDDLEBOX_OR_MTU_DROP</option>
+              <option value="UNREACHABLE_CONTROL_FAILED">UNREACHABLE_CONTROL_FAILED</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-p256">P-256 Status</label>
+            <select id="filter-p256">
+              <option value="">All P-256 statuses</option>
+              <option value="BLOCKED_P256_CA">BLOCKED_P256_CA (any store)</option>
+              <option value="ALL_STORES_BLOCKED">ALL_STORES_BLOCKED_P256_CA</option>
+              <option value="CROSS_SIGN_SURVIVES_MIXED_PATHS">CROSS_SIGN_SURVIVES_MIXED_PATHS</option>
+              <option value="CLEAN_NON_P256_CA">CLEAN_NON_P256_CA</option>
+              <option value="UNTRUSTED_OR_PRIVATE_PKI">UNTRUSTED_OR_PRIVATE_PKI</option>
+              <option value="APPLE_JAN15_VIOLATION">APPLE_JAN15_SIGNING_VIOLATION</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-termination">Termination Layer</label>
+            <select id="filter-termination">
+              <option value="">All termination layers</option>
+              <option value="EDGE_CDN_TERMINATED">EDGE_CDN_TERMINATED</option>
+              <option value="CLOUD_IAAS_OR_LB">CLOUD_IAAS_OR_LB</option>
+              <option value="ORIGIN_OR_SELF_HOSTED">ORIGIN_OR_SELF_HOSTED</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-search">Search Domain</label>
+            <input id="filter-search" type="search" placeholder="e.g. cloudflareresearch.com" autocomplete="off">
+          </div>
+        </div>
+        <div class="filter-actions">
+          <p class="scope-note" id="row-count-note">0 targets shown</p>
+          <button type="button" class="btn-secondary" id="reset-filters">Reset Filters</button>
+        </div>
+
+        <p id="table-status" role="status" class="visually-hidden"></p>
+        <div tabindex="0" role="region" aria-labelledby="audit-table-caption" class="table-wrapper">
+          <table id="audit-table">
+            <caption id="audit-table-caption">
+              Endpoint PQC Key Exchange, 2027 P-256 Trust Store Verdicts, SC-081v3, and CDN Termination Audit
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>host</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>cohort</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>retry_confirmed</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>probe.pqc_kex_status</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>probe.negotiated_group_name</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>probe.downgrade_surface</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.windows_2027_02_23</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.chrome_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.edge_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.firefox_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.apple_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.apple_jan15_signing_violation</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.sc081_compliance</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.cca_sec34_tls13_status</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>cdn.termination_layer</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>cdn.attributed_provider</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DEADLINES = [
+        {
+          iso: "2027-01-15T00:00:00Z",
+          dateLabel: "2027-01-15 UTC",
+          title: "Apple P-256 subscriber signing ban"
+        },
+        {
+          iso: "2027-02-23T00:00:00Z",
+          dateLabel: "2027-02-23 UTC",
+          title: "Microsoft Windows P-256 root removal"
+        },
+        {
+          iso: "2027-03-15T00:00:00Z",
+          dateLabel: "2027-03-15 UTC",
+          title: "Chrome, Edge, Firefox, Apple all-CA P-256 cutoff & SC-081v3 100-day cap (notBefore >= 2027-03-15)"
+        }
+      ];
+
+      const SUMMARY_GROUPS = [
+        {
+          title: "Reachability & Verification",
+          items: [
+            ["total", "Total"],
+            ["reachable", "Reachable"],
+            ["unreachable", "Unreachable"],
+            ["retry_confirmed_count", "Retry Confirmed"]
+          ]
+        },
+        {
+          title: "Post-Quantum Key Exchange & Downgrade",
+          items: [
+            ["pqc_hybrid_preferred", "PQC Hybrid Preferred"],
+            ["pqc_supported_not_preferred", "PQC Supported (Not Pref)"],
+            ["pqc_middlebox_or_mtu_drop", "PQC Middlebox / MTU Drop"],
+            ["classical_tls13_only", "Classical TLS 1.3 Only"],
+            ["classical_tls12_only", "Classical TLS 1.2 Only"],
+            ["tls12_fallback_accepted", "TLS 1.2 Fallback Accepted"]
+          ]
+        },
+        {
+          title: "2027 P-256 CA Distrust, SC-081v3 & India CCA §3.4",
+          items: [
+            ["windows_2027_02_23_blocked", "Windows 2027-02-23 Blocked"],
+            ["chrome_2027_03_15_blocked", "Chrome 2027-03-15 Blocked"],
+            ["edge_2027_03_15_blocked", "Edge 2027-03-15 Blocked"],
+            ["firefox_2027_03_15_blocked", "Firefox 2027-03-15 Blocked"],
+            ["apple_2027_03_15_blocked", "Apple 2027-03-15 Blocked"],
+            ["cross_sign_survives_any", "Cross-Sign Survives Any"],
+            ["apple_jan15_signing_violations", "Apple Jan 15 Violations"],
+            ["sc081_violations", "SC-081v3 Violations"],
+            ["cca_sec34_non_compliant", "CCA §3.4 Non-Compliant"]
+          ]
+        }
+      ];
+
+      const state = {
+        data: null,
+        view: "overall",
+        records: [],
+        sortCol: -1,
+        sortDir: "ascending"
+      };
+
+      const el = {
+        countdownGrid: document.getElementById("countdown-grid"),
+        clockNote: document.getElementById("clock-note"),
+        emptyState: document.getElementById("empty-state"),
+        emptyReason: document.getElementById("empty-reason"),
+        dashboardContent: document.getElementById("dashboard-content"),
+        provenanceGrid: document.getElementById("provenance-grid"),
+        summaryGroups: document.getElementById("summary-groups"),
+        summaryScopeNote: document.getElementById("summary-scope-note"),
+        viewOverall: document.getElementById("view-overall"),
+        viewNonCdn: document.getElementById("view-non-cdn"),
+        filterCohort: document.getElementById("filter-cohort"),
+        filterPqc: document.getElementById("filter-pqc"),
+        filterP256: document.getElementById("filter-p256"),
+        filterTermination: document.getElementById("filter-termination"),
+        filterSearch: document.getElementById("filter-search"),
+        resetFilters: document.getElementById("reset-filters"),
+        rowCountNote: document.getElementById("row-count-note"),
+        auditTable: document.getElementById("audit-table"),
+        auditTbody: document.getElementById("audit-tbody"),
+        tableStatus: document.getElementById("table-status")
+      };
+
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+      function asText(val, fallback = "—") {
+        if (val === null || val === undefined || val === "") {
+          return fallback;
+        }
+        return String(val);
+      }
+
+      function computeDiffParts(nowMs, targetIso) {
+        if (typeof Temporal !== "undefined") {
+          const nowInst = Temporal.Instant.fromEpochMilliseconds(Math.trunc(nowMs));
+          const targetInst = Temporal.Instant.from(targetIso);
+          const dur = nowInst.until(targetInst, { largestUnit: "day", smallestUnit: "minute" });
+          const past = dur.sign <= 0;
+          const abs = dur.abs();
+          return {
+            past,
+            days: abs.days,
+            hours: abs.hours,
+            minutes: abs.minutes
+          };
+        }
+        const diffMs = Date.parse(targetIso) - nowMs;
+        const past = diffMs <= 0;
+        const absMin = Math.floor(Math.abs(diffMs) / 60000);
+        const days = Math.floor(absMin / 1440);
+        const hours = Math.floor((absMin % 1440) / 60);
+        const minutes = absMin % 60;
+        return { past, days, hours, minutes };
+      }
+
+      function formatCountdown(parts) {
+        const prefix = parts.past ? "ACTIVE / IN EFFECT (" : "";
+        const suffix = parts.past ? " elapsed)" : " remaining";
+        return `${prefix}${parts.days}d ${String(parts.hours).padStart(2, "0")}h ${String(parts.minutes).padStart(2, "0")}m${suffix}`;
+      }
+
+      function renderCountdowns() {
+        const nowMs = Date.now();
+        const nowUtcStr = new Date(nowMs).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+        const frag = document.createDocumentFragment();
+        for (const item of DEADLINES) {
+          const card = document.createElement("article");
+          card.className = "deadline-card";
+
+          const dateEl = document.createElement("div");
+          dateEl.className = "deadline-date";
+          dateEl.textContent = item.dateLabel;
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "deadline-title";
+          titleEl.textContent = item.title;
+
+          const parts = computeDiffParts(nowMs, item.iso);
+          const deltaEl = document.createElement("div");
+          deltaEl.className = "deadline-delta";
+          deltaEl.textContent = formatCountdown(parts);
+
+          card.append(dateEl, titleEl, deltaEl);
+          frag.append(card);
+        }
+        el.countdownGrid.replaceChildren(frag);
+        const gen = state.data && state.data.generated_utc ? ` | snapshot generated_utc: ${state.data.generated_utc}` : "";
+        el.clockNote.textContent = `Live UTC reference: ${nowUtcStr}${gen}`;
+      }
+
+      function badgeTone(kind, val) {
+        if (val === "PQC_HYBRID_PREFERRED" || val === "TLS13_ENFORCED_NO_TLS12" || val === "CLEAN_NON_P256_CA" || val === "COMPLIANT_WITH_ISSUANCE_TIER" || val === "COMPLIANT_TLS13") {
+          return "badge-ok";
+        }
+        if (val === "PQC_SUPPORTED_NOT_PREFERRED" || val === "CROSS_SIGN_SURVIVES_MIXED_PATHS" || val === "EXCEEDS_SHOULD_BUFFER" || val === "TLS12_FALLBACK_ACCEPTED" || val === "CLASSICAL_TLS13_ONLY" || val === "EDGE_CDN_TERMINATED") {
+          return "badge-warn";
+        }
+        if (val === "PQC_MIDDLEBOX_OR_MTU_DROP" || val === "CLASSICAL_TLS12_ONLY" || val === "UNREACHABLE_CONTROL_FAILED" || val === "BLOCKED_P256_CA" || val === "VIOLATES_MUST_CAP" || val === "NON_COMPLIANT_NO_TLS13" || val === true || val === "true") {
+          return "badge-bad";
+        }
+        return "";
+      }
+
+      function createBadge(kind, value) {
+        const span = document.createElement("span");
+        if (value === null || value === undefined || value === "") {
+          span.className = "badge";
+          span.textContent = "—";
+          return span;
+        }
+        const text = typeof value === "boolean" ? String(value) : asText(value);
+        const tone = badgeTone(kind, value);
+        span.className = tone ? `badge ${tone}` : "badge";
+        let mark = "";
+        if (tone === "badge-ok") {
+          mark = "✓ ";
+        } else if (tone === "badge-warn") {
+          mark = "! ";
+        } else if (tone === "badge-bad") {
+          mark = "✕ ";
+        }
+        span.textContent = mark + text;
+        return span;
+      }
+
+      function renderProvenance(data) {
+        const prov = data.provenance || {};
+        const cfgText = data.scan_config ? JSON.stringify(data.scan_config) : "—";
+        const entries = [
+          ["generated_utc", asText(data.generated_utc)],
+          ["tool_version", asText(data.tool_version)],
+          ["targets_total", asText(prov.targets_total)],
+          ["targets_excluded", asText(prov.targets_excluded)],
+          ["targets_scanned", asText(prov.targets_scanned)],
+          ["ccadb_fetched_utc", asText(prov.ccadb_fetched_utc)],
+          ["ccadb_sha256", asText(prov.ccadb_sha256)],
+          ["cdn_cidrs_fetched_utc", asText(prov.cdn_cidrs_fetched_utc)],
+          ["cdn_cidrs_sha256", asText(prov.cdn_cidrs_sha256)],
+          ["scan_config", cfgText]
+        ];
+        const frag = document.createDocumentFragment();
+        for (const [label, value] of entries) {
+          const box = document.createElement("div");
+          box.className = "meta-item";
+
+          const k = document.createElement("span");
+          k.className = "meta-label";
+          k.textContent = label;
+
+          const v = document.createElement("span");
+          v.className = "meta-value";
+          v.textContent = value;
+
+          box.append(k, v);
+          frag.append(box);
+        }
+        el.provenanceGrid.replaceChildren(frag);
+      }
+
+      function activeSummaryBucket() {
+        const summary = state.data && state.data.summary ? state.data.summary : null;
+        if (!summary) {
+          return { bucket: null, label: "No summary block present" };
+        }
+        const cohort = el.filterCohort.value;
+        const viewKey = state.view === "non_cdn_origin" ? "non_cdn_origin" : "overall";
+        if (cohort) {
+          const cohortBucket = summary.by_cohort && summary.by_cohort[cohort] ? summary.by_cohort[cohort][viewKey] || null : null;
+          return {
+            bucket: cohortBucket,
+            label: `Showing summary.by_cohort["${cohort}"].${viewKey}`
+          };
+        }
+        return {
+          bucket: summary[viewKey] || null,
+          label: `Showing summary.${viewKey}`
+        };
+      }
+
+      function renderSummary() {
+        const { bucket, label } = activeSummaryBucket();
+        const suffix = state.view === "non_cdn_origin"
+          ? " — excludes EDGE_CDN_TERMINATED targets so edge PQC masking does not obscure origin posture."
+          : " — includes all termination layers (edge CDN, cloud LB, and direct origin).";
+        el.summaryScopeNote.textContent = label + suffix;
+
+        const frag = document.createDocumentFragment();
+        for (const group of SUMMARY_GROUPS) {
+          const wrap = document.createElement("div");
+          const h3 = document.createElement("h3");
+          h3.className = "kpi-group-title";
+          h3.textContent = group.title;
+
+          const grid = document.createElement("div");
+          grid.className = "kpi-grid";
+
+          for (const [key, title] of group.items) {
+            const tile = document.createElement("div");
+            tile.className = "kpi-tile";
+
+            const num = document.createElement("div");
+            num.className = "kpi-num";
+            const raw = bucket && Object.hasOwn(bucket, key) ? bucket[key] : null;
+            num.textContent = raw === null || raw === undefined ? "—" : String(raw);
+
+            const name = document.createElement("div");
+            name.className = "kpi-name";
+            name.textContent = `${title} (${key})`;
+
+            tile.append(num, name);
+            grid.append(tile);
+          }
+
+          wrap.append(h3, grid);
+          frag.append(wrap);
+        }
+        el.summaryGroups.replaceChildren(frag);
+      }
+
+      function populateCohortOptions(data) {
+        const set = new Set();
+        if (Array.isArray(data.results)) {
+          for (const row of data.results) {
+            if (row && row.cohort) {
+              set.add(String(row.cohort));
+            }
+          }
+        }
+        if (data.summary && data.summary.by_cohort) {
+          for (const key of Object.keys(data.summary.by_cohort)) {
+            if (key) {
+              set.add(key);
+            }
+          }
+        }
+        const sorted = [...set].sort((a, b) => collator.compare(a, b));
+        const frag = document.createDocumentFragment();
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "All cohorts";
+        frag.append(def);
+
+        for (const c of sorted) {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          frag.append(opt);
+        }
+        el.filterCohort.replaceChildren(frag);
+      }
+
+      function extractRowModel(r) {
+        const probe = r && r.probe ? r.probe : {};
+        const pki = r && r.pki ? r.pki : {};
+        const cdn = r && r.cdn ? r.cdn : {};
+        return {
+          host: asText(r && r.host, ""),
+          cohort: asText(r && r.cohort, ""),
+          retryConfirmed: Boolean(r && r.retry_confirmed),
+          pqcStatus: asText(probe.pqc_kex_status, ""),
+          groupName: asText(probe.negotiated_group_name, ""),
+          downgradeSurface: asText(probe.downgrade_surface, ""),
+          windows: asText(pki.windows_2027_02_23, ""),
+          chrome: asText(pki.chrome_2027_03_15, ""),
+          edge: asText(pki.edge_2027_03_15, ""),
+          firefox: asText(pki.firefox_2027_03_15, ""),
+          apple: asText(pki.apple_2027_03_15, ""),
+          appleJan15: r && r.pki ? Boolean(pki.apple_jan15_signing_violation) : null,
+          sc081: asText(pki.sc081_compliance, ""),
+          cca: asText(pki.cca_sec34_tls13_status, ""),
+          terminationLayer: asText(cdn.termination_layer, ""),
+          provider: asText(cdn.attributed_provider, "")
+        };
+      }
+
+      function buildTableRows(results) {
+        state.records = [];
+        const frag = document.createDocumentFragment();
+        for (const item of results) {
+          const m = extractRowModel(item);
+          const tr = document.createElement("tr");
+
+          const th = document.createElement("th");
+          th.scope = "row";
+          th.textContent = asText(m.host);
+          tr.append(th);
+
+          const addTextCell = (val) => {
+            const td = document.createElement("td");
+            td.dataset.value = val === null || val === undefined || val === "" ? "" : String(val);
+            td.textContent = asText(val);
+            tr.append(td);
+          };
+
+          const addBadgeCell = (kind, val) => {
+            const td = document.createElement("td");
+            td.dataset.value = val === null || val === undefined ? "" : typeof val === "boolean" ? String(val) : asText(val, "");
+            td.append(createBadge(kind, val));
+            tr.append(td);
+          };
+
+          addTextCell(m.cohort);
+          addBadgeCell("bool", m.retryConfirmed);
+          addBadgeCell("pqc", m.pqcStatus);
+          addTextCell(m.groupName);
+          addBadgeCell("downgrade", m.downgradeSurface);
+          addBadgeCell("p256", m.windows);
+          addBadgeCell("p256", m.chrome);
+          addBadgeCell("p256", m.edge);
+          addBadgeCell("p256", m.firefox);
+          addBadgeCell("p256", m.apple);
+          addBadgeCell("bool", m.appleJan15);
+          addBadgeCell("sc081", m.sc081);
+          addBadgeCell("cca", m.cca);
+          addBadgeCell("cdn", m.terminationLayer);
+          addTextCell(m.provider);
+
+          state.records.push({ model: m, tr });
+          frag.append(tr);
+        }
+        el.auditTbody.replaceChildren(frag);
+      }
+
+      function matchesP256Filter(m, wanted) {
+        if (!wanted) {
+          return true;
+        }
+        if (wanted === "APPLE_JAN15_VIOLATION") {
+          return m.appleJan15 === true;
+        }
+        const stores = [m.windows, m.chrome, m.edge, m.firefox, m.apple];
+        if (wanted === "ALL_STORES_BLOCKED") {
+          return stores.every((s) => s === "BLOCKED_P256_CA");
+        }
+        return stores.includes(wanted);
+      }
+
+      function applyFilters() {
+        const cohort = el.filterCohort.value;
+        const pqc = el.filterPqc.value;
+        const p256 = el.filterP256.value;
+        const term = el.filterTermination.value;
+        const q = el.filterSearch.value.trim().toLowerCase();
+
+        let visible = 0;
+        for (const rec of state.records) {
+          const m = rec.model;
+          const ok =
+            (state.view !== "non_cdn_origin" || m.terminationLayer !== "EDGE_CDN_TERMINATED") &&
+            (!cohort || m.cohort === cohort) &&
+            (!pqc || m.pqcStatus === pqc) &&
+            matchesP256Filter(m, p256) &&
+            (!term || m.terminationLayer === term) &&
+            (!q || m.host.toLowerCase().includes(q));
+          rec.tr.hidden = !ok;
+          if (ok) {
+            visible += 1;
+          }
+        }
+        el.rowCountNote.textContent = `Showing ${visible} of ${state.records.length} targets`;
+        el.tableStatus.textContent = `Showing ${visible} of ${state.records.length} targets`;
+        renderSummary();
+      }
+
+      function reorderRows(orderedRows) {
+        const move = Object.hasOwn(Element.prototype, "moveBefore")
+          ? (node) => el.auditTbody.moveBefore(node, null)
+          : (node) => el.auditTbody.append(node);
+        for (const row of orderedRows) {
+          move(row);
+        }
+      }
+
+      function sortBy(button) {
+        const th = button.closest("th");
+        if (!th) {
+          return;
+        }
+        const direction = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+        for (const header of el.auditTable.tHead.rows[0].cells) {
+          header.removeAttribute("aria-sort");
+        }
+        th.setAttribute("aria-sort", direction);
+
+        const colIdx = th.cellIndex;
+        const factor = direction === "ascending" ? 1 : -1;
+        const rows = [...el.auditTbody.rows];
+        const keyed = rows.map((row) => {
+          const cell = row.cells[colIdx];
+          const val = cell.dataset.value !== undefined ? cell.dataset.value : cell.textContent.trim();
+          return { row, val };
+        });
+        keyed.sort((a, b) => factor * collator.compare(a.val, b.val));
+        const ordered = keyed.map((entry) => entry.row);
+
+        const update = () => reorderRows(ordered);
+        if (ordered.length <= 250 && el.auditTable.startViewTransition) {
+          el.auditTable.startViewTransition(update);
+        } else if (ordered.length <= 250 && document.startViewTransition) {
+          document.startViewTransition(update);
+        } else {
+          update();
+        }
+        el.tableStatus.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${ordered.length} rows`;
+      }
+
+      function setView(mode) {
+        state.view = mode;
+        el.viewOverall.setAttribute("aria-pressed", String(mode === "overall"));
+        el.viewNonCdn.setAttribute("aria-pressed", String(mode === "non_cdn_origin"));
+        applyFilters();
+      }
+
+      function showEmptyState(reasonText) {
+        el.emptyReason.textContent = reasonText;
+        el.emptyState.hidden = false;
+        el.dashboardContent.hidden = true;
+        renderCountdowns();
+      }
+
+      async function loadLatest() {
+        renderCountdowns();
+        try {
+          const resp = await fetch("./data/latest.json", { cache: "no-store" });
+          if (!resp.ok) {
+            showEmptyState(`HTTP ${resp.status} while fetching ./data/latest.json.`);
+            return;
+          }
+          const data = await resp.json();
+          if (!data || !Array.isArray(data.results) || !data.summary) {
+            showEmptyState("Fetched ./data/latest.json, but required summary or results fields were absent.");
+            return;
+          }
+          state.data = data;
+          el.emptyState.hidden = true;
+          el.dashboardContent.hidden = false;
+          renderCountdowns();
+          renderProvenance(data);
+          populateCohortOptions(data);
+          buildTableRows(data.results);
+          applyFilters();
+        } catch (err) {
+          showEmptyState(`Could not load ./data/latest.json (${err && err.message ? err.message : "fetch error"}).`);
+        }
+      }
+
+      el.viewOverall.addEventListener("click", () => setView("overall"));
+      el.viewNonCdn.addEventListener("click", () => setView("non_cdn_origin"));
+
+      for (const ctrl of [el.filterCohort, el.filterPqc, el.filterP256, el.filterTermination]) {
+        ctrl.addEventListener("change", applyFilters);
+      }
+      el.filterSearch.addEventListener("input", applyFilters);
+      el.resetFilters.addEventListener("click", () => {
+        el.filterCohort.value = "";
+        el.filterPqc.value = "";
+        el.filterP256.value = "";
+        el.filterTermination.value = "";
+        el.filterSearch.value = "";
+        setView("overall");
+      });
+
+      el.auditTable.addEventListener("command", (event) => {
+        if (event.command === "--sort" && event.source) {
+          sortBy(event.source);
+        }
+      });
+      if (!("commandForElement" in HTMLButtonElement.prototype)) {
+        for (const button of el.auditTable.tHead.querySelectorAll('button[command="--sort"]')) {
+          button.addEventListener("click", () => sortBy(button));
+        }
+      }
+
+      setInterval(renderCountdowns, 60000);
+      loadLatest();
+    })();
+  </script>
+</body>
+</html>
