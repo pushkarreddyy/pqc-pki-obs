@@ -97,7 +97,10 @@ func defaultSyncEndpoints() syncEndpoints {
 func main() { os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
-	usage := "Usage: pqc-pki-obs <sync-ccadb|check|scan> [flags] [args]\n  sync-ccadb --out <path> --cdn-out <path> [--timeout 120s]\n  check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] <domain>\n  scan (cohort pipeline pending integration)\n"
+	usage := "Usage: pqc-pki-obs <sync-ccadb|check|scan> [flags] [args]\n" +
+		"  sync-ccadb --out <path> --cdn-out <path> [--timeout 120s]\n" +
+		"  check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] [--ccadb <path>] [--cdn-cidrs <path>] [--cbom <path>] [--aia-fetch] [--no-http] [--cohort <name>] <domain>\n" +
+		"  scan --targets <csv> [--exclude <path>] [--ccadb data/ccadb-bundle.json] [--cdn-cidrs data/cdn-cidrs.json] [--out-jsonl runs/latest.jsonl] [--out-json web/data/latest.json] [--out-cbom web/data/cbom.json] [--workers 10] [--timeout 8s] [--spacing 500ms] [--retry-wait 30s] [--fast] [--ipv6] [--aia-fetch] [--no-http] [--alpn h2,http/1.1]\n"
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
@@ -111,8 +114,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "check":
 		return runCheck(ctx, args[1:], stdout, stderr, RunProbe)
 	case "scan":
-		fmt.Fprintln(stderr, "scan subcommand pending PKI, CDN, and CBOM pipeline integration")
-		return 2
+		return runScan(ctx, args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "unknown subcommand %q\n%s", args[0], usage)
 		return 2
@@ -177,24 +179,37 @@ func runSyncCCADB(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	return 0
 }
 
+type checkOutput struct {
+	*ProbeResult
+	Cohort string     `json:"cohort,omitempty"`
+	PKI    *PKIResult `json:"pki,omitempty"`
+	CDN    *CDNResult `json:"cdn,omitempty"`
+}
+
 func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, prober func(context.Context, ProbeConfig) (*ProbeResult, error)) int {
 	if prober == nil {
 		prober = RunProbe
 	}
 	var timeout time.Duration
-	var fast, useIPv6 bool
-	var alpnRaw string
+	var fast, useIPv6, aiaFetch, noHTTP bool
+	var alpnRaw, ccadbPath, cdnPath, cbomPath, cohort string
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.DurationVar(&timeout, "timeout", defaultCheckTimeout, "per-probe TLS timeout")
 	fs.BoolVar(&fast, "fast", false, "skip Probes C and D")
 	fs.BoolVar(&useIPv6, "ipv6", false, "probe IPv6 address")
 	fs.StringVar(&alpnRaw, "alpn", "h2,http/1.1", "comma-separated ALPN list")
+	fs.StringVar(&ccadbPath, "ccadb", "", "CCADB JSON bundle path for PKI analysis")
+	fs.StringVar(&cdnPath, "cdn-cidrs", "", "CDN CIDRs JSON bundle path for CDN attribution")
+	fs.StringVar(&cbomPath, "cbom", "", "output CycloneDX 1.7 CBOM JSON path")
+	fs.BoolVar(&aiaFetch, "aia-fetch", false, "enable bounded AIA intermediate fetching")
+	fs.BoolVar(&noHTTP, "no-http", false, "skip HTTP HEAD probe during CDN attribution")
+	fs.StringVar(&cohort, "cohort", "", "optional cohort label for PKI evaluation")
 	if code, ok := parseFlags(fs, args); !ok {
 		return code
 	}
 	if timeout <= 0 || fs.NArg() != 1 {
-		fmt.Fprintln(stderr, "check: usage: check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] <domain>")
+		fmt.Fprintln(stderr, "check: usage: check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] [--ccadb <path>] [--cdn-cidrs <path>] [--cbom <path>] [--aia-fetch] [--no-http] [--cohort <name>] <domain>")
 		return 2
 	}
 	domain := fs.Arg(0)
@@ -207,6 +222,39 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, prob
 		fmt.Fprintf(stderr, "check: %v\n", err)
 		return 2
 	}
+	if cbomPath != "" {
+		if err := ensureAllDistinctPaths(cbomPath, ccadbPath, cdnPath); err != nil {
+			fmt.Fprintf(stderr, "check: %v\n", err)
+			return 2
+		}
+	}
+
+	var ccadbBundle *CCADBBundle
+	var pools *StorePools
+	if ccadbPath != "" {
+		if ccadbBundle, err = loadJSONFile[CCADBBundle](ccadbPath, "CCADB bundle"); err != nil {
+			fmt.Fprintf(stderr, "check: %v\n", err)
+			return 1
+		}
+		if pools, err = BuildStorePools(ccadbBundle); err != nil {
+			fmt.Fprintf(stderr, "check: build store pools: %v\n", err)
+			return 1
+		}
+	}
+
+	var matcher *CDNMatcher
+	if cdnPath != "" {
+		cdnBundle, err := loadJSONFile[CDNCIDRsBundle](cdnPath, "CDN CIDRs bundle")
+		if err != nil {
+			fmt.Fprintf(stderr, "check: %v\n", err)
+			return 1
+		}
+		if matcher, err = NewCDNMatcher(cdnBundle); err != nil {
+			fmt.Fprintf(stderr, "check: build CDN matcher: %v\n", err)
+			return 1
+		}
+	}
+
 	res, err := prober(ctx, ProbeConfig{TargetHost: domain, Port: 443, Timeout: timeout, Fast: fast, UseIPv6: useIPv6, ALPN: alpn})
 	if err != nil {
 		fmt.Fprintf(stderr, "check: %v\n", err)
@@ -216,7 +264,78 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, prob
 		fmt.Fprintln(stderr, "check: prober returned nil result")
 		return 1
 	}
-	if err := writeJSON(stdout, res); err != nil {
+
+	now := time.Now().UTC()
+	out := checkOutput{ProbeResult: res, Cohort: strings.TrimSpace(cohort)}
+	if pools != nil && len(res.PeerCerts) > 0 {
+		pkiRes, err := AnalyzePKI(ctx, res.PeerCerts, PKIConfig{
+			DNSName:        domain,
+			Cohort:         out.Cohort,
+			TLSReachable:   res.PQCStatus != StatusUnreachableControlFailed,
+			TLS13Supported: probeTLS13Supported(res),
+			LegacyTLS12:    res.LegacyTLS12,
+			PQCStatus:      res.PQCStatus,
+			Pools:          pools,
+			Bundle:         ccadbBundle,
+			AIAFetch:       aiaFetch,
+			Timeout:        timeout,
+			Now:            now,
+		})
+		if err != nil {
+			fmt.Fprintf(stderr, "check: PKI analysis: %v\n", err)
+			return 1
+		}
+		out.PKI = pkiRes
+	}
+	if matcher != nil {
+		if ip, parseErr := netip.ParseAddr(strings.TrimSpace(res.PinnedIP)); parseErr == nil && ip.IsValid() {
+			port := res.Port
+			if port == 0 {
+				port = 443
+			}
+			cdnRes, err := AnalyzeCDN(ctx, CDNConfig{
+				Domain:    domain,
+				PinnedIP:  ip,
+				Port:      port,
+				Matcher:   matcher,
+				PeerCerts: res.PeerCerts,
+				NoHTTP:    noHTTP,
+				Timeout:   timeout,
+			})
+			if err != nil {
+				fmt.Fprintf(stderr, "check: CDN analysis: %v\n", err)
+				return 1
+			}
+			out.CDN = cdnRes
+		}
+	}
+	if cbomPath != "" {
+		host := res.Host
+		if host == "" {
+			host = domain
+		}
+		port := res.Port
+		if port == 0 {
+			port = 443
+		}
+		bom, err := GenerateCBOM([]CBOMTargetInput{{
+			Host:      host,
+			Port:      port,
+			Probe:     res,
+			PKI:       out.PKI,
+			CDN:       out.CDN,
+			PeerCerts: res.PeerCerts,
+		}}, CBOMOptions{ToolVersion: toolVersion, Timestamp: now})
+		if err != nil {
+			fmt.Fprintf(stderr, "check: generate CBOM: %v\n", err)
+			return 1
+		}
+		if err := writeJSONAtomic(cbomPath, bom); err != nil {
+			fmt.Fprintf(stderr, "check: write CBOM %q: %v\n", cbomPath, err)
+			return 1
+		}
+	}
+	if err := writeJSON(stdout, out); err != nil {
 		fmt.Fprintf(stderr, "check: %v\n", err)
 		return 1
 	}
@@ -258,13 +377,25 @@ func ensureDistinctPaths(a, b string) error {
 	if strings.TrimSpace(a) == "" || strings.TrimSpace(b) == "" {
 		return errors.New("output paths cannot be empty")
 	}
-	absA, errA := filepath.Abs(a)
-	absB, errB := filepath.Abs(b)
-	if err := errors.Join(errA, errB); err != nil {
-		return fmt.Errorf("resolve output paths: %w", err)
-	}
-	if strings.EqualFold(filepath.Clean(absA), filepath.Clean(absB)) {
-		return fmt.Errorf("output paths must be distinct (%q)", absA)
+	return ensureAllDistinctPaths(a, b)
+}
+
+func ensureAllDistinctPaths(paths ...string) error {
+	seen := make(map[string]string, len(paths))
+	for _, p := range paths {
+		if strings.TrimSpace(p) == "" {
+			continue
+		}
+		abs, err := filepath.Abs(p)
+		if err != nil {
+			return fmt.Errorf("resolve path %q: %w", p, err)
+		}
+		clean := filepath.Clean(abs)
+		key := strings.ToLower(clean)
+		if prev, exists := seen[key]; exists {
+			return fmt.Errorf("paths must be distinct (%q vs %q)", prev, clean)
+		}
+		seen[key] = clean
 	}
 	return nil
 }
@@ -345,6 +476,10 @@ func writeJSONAtomic(path string, v any) error {
 	if err != nil {
 		return fmt.Errorf("marshal JSON: %w", err)
 	}
+	return writeBytesAtomic(path, append(data, '\n'))
+}
+
+func writeBytesAtomic(path string, payload []byte) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return fmt.Errorf("mkdir %q: %w", dir, err)
@@ -359,7 +494,7 @@ func writeJSONAtomic(path string, v any) error {
 			_ = os.Remove(tmpName)
 		}
 	}()
-	if _, err = tmp.Write(append(data, '\n')); err == nil {
+	if _, err = tmp.Write(payload); err == nil {
 		if err = tmp.Chmod(0o644); err == nil {
 			if err = tmp.Sync(); errors.Is(err, syscall.EINVAL) || errors.Is(err, errors.ErrUnsupported) {
 				err = nil

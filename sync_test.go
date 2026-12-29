@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/csv"
@@ -756,7 +757,7 @@ func TestCheckAndCLIRouting(t *testing.T) {
 		}
 	})
 
-	t.Run("run_scan_pending_integration", func(t *testing.T) {
+	t.Run("run_scan_missing_targets", func(t *testing.T) {
 		t.Parallel()
 		var stdout, stderr bytes.Buffer
 		code := run(t.Context(), []string{"scan"}, &stdout, &stderr)
@@ -764,8 +765,8 @@ func TestCheckAndCLIRouting(t *testing.T) {
 			t.Fatalf("run(scan) = %d, want 2", code)
 		}
 		errMsg := strings.ToLower(stderr.String())
-		if !strings.Contains(errMsg, "pending") {
-			t.Fatalf("run(scan) stderr = %q, want pending integration message", stderr.String())
+		if !strings.Contains(errMsg, "--targets") {
+			t.Fatalf("run(scan) stderr = %q, want --targets validation message", stderr.String())
 		}
 	})
 
@@ -965,6 +966,241 @@ func TestCheckAndCLIRouting(t *testing.T) {
 		if out.Host != "example.com" || out.Port != 443 || out.PQCStatus != StatusPQCHybridPreferred || !out.FastMode {
 			t.Fatalf("parsed ProbeResult mismatch: %+v", out)
 		}
+	})
+
+	t.Run("runCheck_enrichment_ccadb_cdn_cbom_and_collisions", func(t *testing.T) {
+		t.Parallel()
+
+		tmpDir := t.TempDir()
+		ccadbPath := filepath.Join(tmpDir, "ccadb.json")
+		cdnPath := filepath.Join(tmpDir, "cdn.json")
+		cbomPath := filepath.Join(tmpDir, "out", "cbom.json")
+
+		rootKey, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
+		if err != nil {
+			t.Fatalf("GenerateKey(root): %v", err)
+		}
+		leafKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if err != nil {
+			t.Fatalf("GenerateKey(leaf): %v", err)
+		}
+		now := time.Now().UTC()
+		rootTmpl := &x509.Certificate{
+			SerialNumber:          big.NewInt(1001),
+			Subject:               pkix.Name{CommonName: "Test Enrichment Root P384", Organization: []string{"Test Org"}},
+			NotBefore:             now.Add(-48 * time.Hour),
+			NotAfter:              now.Add(365 * 24 * time.Hour),
+			KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
+			BasicConstraintsValid: true,
+			IsCA:                  true,
+		}
+		rootDER, err := x509.CreateCertificate(rand.Reader, rootTmpl, rootTmpl, &rootKey.PublicKey, rootKey)
+		if err != nil {
+			t.Fatalf("CreateCertificate(root): %v", err)
+		}
+		rootCert, err := x509.ParseCertificate(rootDER)
+		if err != nil {
+			t.Fatalf("ParseCertificate(root): %v", err)
+		}
+		leafTmpl := &x509.Certificate{
+			SerialNumber:          big.NewInt(1002),
+			Subject:               pkix.Name{CommonName: "app.example.invalid"},
+			DNSNames:              []string{"app.example.invalid"},
+			NotBefore:             now.Add(-24 * time.Hour),
+			NotAfter:              now.Add(30 * 24 * time.Hour),
+			KeyUsage:              x509.KeyUsageDigitalSignature,
+			ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+			BasicConstraintsValid: true,
+		}
+		leafDER, err := x509.CreateCertificate(rand.Reader, leafTmpl, rootCert, &leafKey.PublicKey, rootKey)
+		if err != nil {
+			t.Fatalf("CreateCertificate(leaf): %v", err)
+		}
+		leafCert, err := x509.ParseCertificate(leafDER)
+		if err != nil {
+			t.Fatalf("ParseCertificate(leaf): %v", err)
+		}
+
+		rootPEM := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: rootDER}))
+		rootSum := sha256.Sum256(rootDER)
+		rootEntry := CCADBEntry{
+			SHA256:    strings.ToUpper(hex.EncodeToString(rootSum[:])),
+			CAOwner:   "Test Org",
+			SubjectCN: "Test Enrichment Root P384",
+			NotBefore: rootCert.NotBefore.UTC().Format(time.RFC3339),
+			NotAfter:  rootCert.NotAfter.UTC().Format(time.RFC3339),
+			PEM:       rootPEM,
+		}
+		ccadbJSON, err := json.Marshal(CCADBBundle{
+			FetchedUTC:     now.Format(time.RFC3339),
+			BundleSHA256:   strings.Repeat("a", 64),
+			ChromeRoots:    []CCADBEntry{rootEntry},
+			AppleRoots:     []CCADBEntry{rootEntry},
+			MicrosoftRoots: []CCADBEntry{rootEntry},
+			MozillaRoots:   []CCADBEntry{rootEntry},
+		})
+		if err != nil {
+			t.Fatalf("marshal CCADB bundle: %v", err)
+		}
+		if err := os.WriteFile(ccadbPath, ccadbJSON, 0o600); err != nil {
+			t.Fatalf("write CCADB bundle: %v", err)
+		}
+
+		cdnJSON, err := json.Marshal(CDNCIDRsBundle{
+			FetchedUTC: now.Format(time.RFC3339),
+			SHA256:     strings.Repeat("b", 64),
+			Providers: map[string]CDNProviderCIDRs{
+				"cloudflare": {IPv4: []string{"104.16.0.0/12"}},
+			},
+		})
+		if err != nil {
+			t.Fatalf("marshal CDN bundle: %v", err)
+		}
+		if err := os.WriteFile(cdnPath, cdnJSON, 0o600); err != nil {
+			t.Fatalf("write CDN bundle: %v", err)
+		}
+
+		t.Run("cbom_path_collision_returns_2", func(t *testing.T) {
+			t.Parallel()
+			for _, tc := range []struct {
+				name string
+				cbom string
+			}{
+				{name: "same_as_ccadb", cbom: ccadbPath},
+				{name: "case_variant_ccadb", cbom: filepath.Join(tmpDir, "CCADB.JSON")},
+				{name: "same_as_cdn", cbom: cdnPath},
+			} {
+				var stdout, stderr bytes.Buffer
+				called := false
+				code := runCheck(t.Context(), []string{
+					"--ccadb", ccadbPath,
+					"--cdn-cidrs", cdnPath,
+					"--cbom", tc.cbom,
+					"app.example.invalid",
+				}, &stdout, &stderr, func(_ context.Context, _ ProbeConfig) (*ProbeResult, error) {
+					called = true
+					return nil, nil
+				})
+				if code != 2 {
+					t.Fatalf("runCheck(%s) = %d, want 2 (stderr=%q)", tc.name, code, stderr.String())
+				}
+				if called {
+					t.Fatalf("runCheck(%s) called prober on colliding path", tc.name)
+				}
+			}
+		})
+
+		t.Run("missing_ccadb_file_returns_1", func(t *testing.T) {
+			t.Parallel()
+			var stdout, stderr bytes.Buffer
+			code := runCheck(t.Context(), []string{
+				"--ccadb", filepath.Join(tmpDir, "does-not-exist.json"),
+				"app.example.invalid",
+			}, &stdout, &stderr, func(_ context.Context, _ ProbeConfig) (*ProbeResult, error) {
+				t.Fatal("prober should not run when --ccadb fails to load")
+				return nil, nil
+			})
+			if code != 1 {
+				t.Fatalf("runCheck(missing ccadb) = %d, want 1 (stderr=%q)", code, stderr.String())
+			}
+		})
+
+		t.Run("enriched_output_and_atomic_cbom", func(t *testing.T) {
+			t.Parallel()
+			var stdout, stderr bytes.Buffer
+			code := runCheck(t.Context(), []string{
+				"--fast",
+				"--no-http",
+				"--timeout", "150ms",
+				"--cohort", "edge_cohort",
+				"--ccadb", ccadbPath,
+				"--cdn-cidrs", cdnPath,
+				"--cbom", cbomPath,
+				"app.example.invalid",
+			}, &stdout, &stderr, func(_ context.Context, cfg ProbeConfig) (*ProbeResult, error) {
+				return &ProbeResult{
+					Host:               cfg.TargetHost,
+					Port:               443,
+					PinnedIP:           "104.16.1.10",
+					IPFamily:           "ipv4",
+					PQCStatus:          StatusPQCHybridPreferred,
+					DowngradeSurface:   DowngradeTLS13Enforced,
+					FastMode:           true,
+					NegotiatedTLS:      "TLS 1.3",
+					CipherSuite:        "TLS_AES_128_GCM_SHA256",
+					NegotiatedCurve:    "X25519MLKEM768",
+					NegotiatedCurveHex: "0x11ec",
+					ProbeA: ProbeAttempt{
+						Name:        "probe_a",
+						Status:      "OK",
+						TLSVersion:  "TLS 1.3",
+						VersionCode: tls.VersionTLS13,
+						CipherSuite: "TLS_AES_128_GCM_SHA256",
+						CurveID:     uint16(tls.X25519MLKEM768),
+						CurveHex:    "0x11ec",
+						CurveName:   "X25519MLKEM768",
+						IsPQC:       true,
+					},
+					ProbeB: ProbeAttempt{
+						Name:        "probe_b",
+						Status:      "OK",
+						TLSVersion:  "TLS 1.3",
+						VersionCode: tls.VersionTLS13,
+						CipherSuite: "TLS_AES_128_GCM_SHA256",
+						CurveID:     uint16(tls.X25519MLKEM768),
+						CurveHex:    "0x11ec",
+						CurveName:   "X25519MLKEM768",
+						IsPQC:       true,
+					},
+					PeerCerts: []*x509.Certificate{leafCert, rootCert},
+				}, nil
+			})
+			if code != 0 {
+				t.Fatalf("runCheck(enriched) = %d, want 0 (stderr=%q)", code, stderr.String())
+			}
+
+			var out checkOutput
+			if err := json.Unmarshal(stdout.Bytes(), &out); err != nil {
+				t.Fatalf("unmarshal checkOutput: %v (raw=%q)", err, stdout.String())
+			}
+			if out.Cohort != "edge_cohort" {
+				t.Fatalf("checkOutput.Cohort = %q, want edge_cohort", out.Cohort)
+			}
+			if out.PKI == nil || !out.PKI.PubliclyTrusted || !out.PKI.HostnameMatch {
+				t.Fatalf("checkOutput.PKI unexpected: %+v", out.PKI)
+			}
+			if out.PKI.Chrome20270315 != VerdictCleanNonP256CA {
+				t.Fatalf("checkOutput.PKI.Chrome20270315 = %s, want %s", out.PKI.Chrome20270315, VerdictCleanNonP256CA)
+			}
+			if out.CDN == nil || out.CDN.TerminationLayer != TerminationEdgeCDN || out.CDN.AttributedProvider != "cloudflare" {
+				t.Fatalf("checkOutput.CDN unexpected: %+v", out.CDN)
+			}
+			if out.CDN.MatchedCIDR != "104.16.0.0/12" {
+				t.Fatalf("checkOutput.CDN.MatchedCIDR = %q, want 104.16.0.0/12", out.CDN.MatchedCIDR)
+			}
+
+			cbomRaw, err := os.ReadFile(cbomPath)
+			if err != nil {
+				t.Fatalf("read written CBOM %s: %v", cbomPath, err)
+			}
+			var bom CycloneDXBOM
+			if err := json.Unmarshal(cbomRaw, &bom); err != nil {
+				t.Fatalf("unmarshal CBOM: %v", err)
+			}
+			if bom.BOMFormat != "CycloneDX" || bom.SpecVersion != "1.7" || len(bom.Components) == 0 {
+				t.Fatalf("invalid CBOM header/components: format=%q spec=%q count=%d", bom.BOMFormat, bom.SpecVersion, len(bom.Components))
+			}
+
+			entries, err := os.ReadDir(filepath.Dir(cbomPath))
+			if err != nil {
+				t.Fatalf("ReadDir(cbom dir): %v", err)
+			}
+			for _, ent := range entries {
+				if strings.HasPrefix(ent.Name(), ".tmp-") {
+					t.Fatalf("leftover atomic temp file in CBOM dir: %s", ent.Name())
+				}
+			}
+		})
 	})
 }
 
