@@ -1,0 +1,4 @@
+*.exe
+runs/
+data/
+.vscode/
