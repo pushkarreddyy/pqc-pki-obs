@@ -108,12 +108,13 @@ type ProbeResult struct {
 }
 
 var (
-	errSSRFBlocked  = errors.New("non-public IP blocked")
-	hrrRandom       = sha256.Sum256([]byte("HelloRetryRequest"))
-	classicalCurves = []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}
-	hybridCurves    = append([]tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024}, classicalCurves...)
-	strictPQCurves  = []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024, tls.MLKEM1024}
-	blockedCIDRs    = func() (out []netip.Prefix) {
+	errSSRFBlocked       = errors.New("non-public IP blocked")
+	hrrRandom            = sha256.Sum256([]byte("HelloRetryRequest"))
+	dns64WellKnownPrefix = netip.MustParsePrefix("64:ff9b::/96")
+	classicalCurves      = []tls.CurveID{tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521}
+	hybridCurves         = append([]tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024}, classicalCurves...)
+	strictPQCurves       = []tls.CurveID{tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024, tls.MLKEM1024}
+	blockedCIDRs         = func() (out []netip.Prefix) {
 		raw := "0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 " +
 			"192.0.0.0/24 192.0.2.0/24 192.88.99.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 " +
 			"203.0.113.0/24 224.0.0.0/4 240.0.0.0/4 255.255.255.255/32 ::/128 ::1/128 ::/96 " +
@@ -148,6 +149,15 @@ func (c ProbeConfig) checkAddr(addr netip.Addr) error {
 		return nil
 	}
 	return ValidatePublicAddr(addr)
+}
+
+func (c ProbeConfig) isValidSynthesizedDNS64(a netip.Addr) bool {
+	if c.UseIPv6 || !a.Is6() || !dns64WellKnownPrefix.Contains(a) {
+		return false
+	}
+	b := a.As16()
+	v4 := netip.AddrFrom4([4]byte(b[12:16]))
+	return c.checkAddr(v4) == nil
 }
 
 // IsPQCurve reports whether id is a post-quantum or hybrid KEM group.
@@ -390,6 +400,9 @@ func resolveCandidates(ctx context.Context, cfg ProbeConfig) ([]netip.Addr, stri
 	var hasV6 bool
 	for _, a := range addrs {
 		a = a.Unmap()
+		if cfg.isValidSynthesizedDNS64(a) {
+			continue
+		}
 		if err := cfg.checkAddr(a); err != nil {
 			return nil, "", false, err
 		}

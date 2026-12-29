@@ -162,12 +162,16 @@ func TestValidatePublicAddr(t *testing.T) {
 
 		resolver := startMinimalDNSServer(t,
 			map[string][]netip.Addr{
-				"ssrf-v4.example.invalid":       {netip.MustParseAddr("127.0.0.1")},
-				"ssrf-mixed-v4.example.invalid": {netip.MustParseAddr("1.1.1.1"), netip.MustParseAddr("127.0.0.1")},
-				"ssrf-mixed-v6.example.invalid": {netip.MustParseAddr("1.1.1.1")},
+				"ssrf-v4.example.invalid":        {netip.MustParseAddr("127.0.0.1")},
+				"ssrf-mixed-v4.example.invalid":  {netip.MustParseAddr("1.1.1.1"), netip.MustParseAddr("127.0.0.1")},
+				"ssrf-mixed-v6.example.invalid":  {netip.MustParseAddr("1.1.1.1")},
+				"dns64-loopback.example.invalid": {netip.MustParseAddr("1.1.1.1")},
+				"dns64.example.test":             {netip.MustParseAddr("104.154.89.105")},
 			},
 			map[string][]netip.Addr{
-				"ssrf-mixed-v6.example.invalid": {netip.MustParseAddr("::1")},
+				"ssrf-mixed-v6.example.invalid":  {netip.MustParseAddr("::1")},
+				"dns64-loopback.example.invalid": {netip.MustParseAddr("64:ff9b::127.0.0.1")},
+				"dns64.example.test":             {netip.MustParseAddr("64:ff9b::689a:5969")},
 			},
 		)
 
@@ -181,6 +185,7 @@ func TestValidatePublicAddr(t *testing.T) {
 			{name: "mixed_public_and_loopback_v4", host: "ssrf-mixed-v4.example.invalid", useIPv6: false},
 			{name: "mixed_v4_1_1_1_1_and_v6_loopback_v4_mode", host: "ssrf-mixed-v6.example.invalid", useIPv6: false},
 			{name: "mixed_v4_1_1_1_1_and_v6_loopback_v6_mode", host: "ssrf-mixed-v6.example.invalid", useIPv6: true},
+			{name: "dns64_embedded_loopback_rejected_v4_mode", host: "dns64-loopback.example.invalid", useIPv6: false},
 		}
 
 		for _, dc := range dnsCases {
@@ -204,6 +209,38 @@ func TestValidatePublicAddr(t *testing.T) {
 		if got := tcpAccepted.Load(); got != 0 {
 			t.Fatalf("RunProbe dialed TCP %d times despite DNS SSRF block", got)
 		}
+
+		t.Run("dns64_public_v4_allowed_to_pass_resolution_v4_mode", func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+
+			cands, host, hasV6, err := resolveCandidates(ctx, ProbeConfig{
+				TargetHost: "dns64.example.test",
+				UseIPv6:    false,
+				Resolver:   resolver,
+			})
+			if err != nil {
+				t.Fatalf("resolveCandidates(UseIPv6=false) err = %v, want nil", err)
+			}
+			if host != "dns64.example.test" {
+				t.Fatalf("host = %q, want dns64.example.test", host)
+			}
+			if hasV6 {
+				t.Fatalf("hasV6 = true, want false when only DNS64 NAT64 AAAA exists")
+			}
+			wantCands := []netip.Addr{netip.MustParseAddr("104.154.89.105")}
+			if !slices.Equal(cands, wantCands) {
+				t.Fatalf("cands = %v, want %v", cands, wantCands)
+			}
+
+			if _, _, _, err := resolveCandidates(ctx, ProbeConfig{
+				TargetHost: "dns64.example.test",
+				UseIPv6:    true,
+				Resolver:   resolver,
+			}); !errors.Is(err, errSSRFBlocked) {
+				t.Fatalf("resolveCandidates(UseIPv6=true) err = %v, want errors.Is(err, errSSRFBlocked)", err)
+			}
+		})
 	})
 }
 
