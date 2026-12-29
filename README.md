@@ -42,6 +42,228 @@ Conventional TLS and certificate scanners systematically misclassify real-world 
 | [`scan.go`](scan.go) | Concurrent cohort scanner, `exclude.txt` filtering, `30s` confirmation retry pass, split summary aggregator, JSONL/JSON/CBOM output |
 | [`web/index.html`](web/index.html) | Static dashboard with UTC cutoff countdowns, provenance view, `Overall` vs. `Non-CDN Origin-Terminated Only` toggle, filters, and sortable audit table |
 
+### End-to-End Intertwined Pipeline & Feedback Loops
+
+Both [`scan`](scan.go) and [`check`](main.go) orchestrate the same SSRF-guarded probe, offline multi-store PKI, 5-signal CDN attribution, and CycloneDX 1.7 CBOM components, with cross-stage couplings for provenance, AIA chain rescue, confirmation retries, and CDN edge vs. origin splitting:
+
+```mermaid
+flowchart TB
+    classDef sync fill:#0f4c81,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef sched fill:#1e293b,stroke:#94a3b8,stroke-width:2px,color:#f8fafc
+    classDef probe fill:#065f46,stroke:#34d399,stroke-width:2px,color:#ecfdf5
+    classDef pki fill:#4c1d95,stroke:#a78bfa,stroke-width:2px,color:#f5f3ff
+    classDef cdn fill:#9a3412,stroke:#fb923c,stroke-width:2px,color:#fff7ed
+    classDef retry fill:#881337,stroke:#fb7185,stroke-width:2px,color:#fff1f2
+    classDef sink fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#f0f9ff
+    classDef artifact fill:#172554,stroke:#93c5fd,stroke-width:2px,stroke-dasharray:4 2,color:#eff6ff
+
+    subgraph SG_SYNC["1. Offline Authority Sync — main.go sync-ccadb"]
+        SRC_CCADB["`CCADB Feeds
+        V5 CSV, 1990-2020 Decade PEMs, Mozilla Intermediates`"]:::sync
+        SRC_CDN["`CDN Prefix Feeds
+        Cloudflare v4/v6, AWS CLOUDFRONT JSON, Fastly API`"]:::sync
+        SYNC_GATE["`**SHA-256 and Validity Gate**
+        Verify PEM digests vs CSV, drop Revoked and Expired, block HTTPS downgrades`"]:::sync
+        B_CCADB[("`data/ccadb-bundle.json
+        Chrome, Apple, Microsoft, Mozilla Roots and Intermediates`")]:::artifact
+        B_CDN[("`data/cdn-cidrs.json
+        Normalized Provider CIDRs`")]:::artifact
+
+        SRC_CCADB --> SYNC_GATE
+        SRC_CDN --> SYNC_GATE
+        SYNC_GATE -->|"writeJSONAtomic"| B_CCADB
+        SYNC_GATE -->|"writeJSONAtomic"| B_CDN
+    end
+
+    subgraph SG_SCHED["2. Cohort Intake, Opt-Out Filter and Scheduler — scan.go"]
+        IN_CSV["`targets.csv
+        BOM strip, lowercase, validateCheckDomain, domain dedup`"]:::sched
+        IN_EXC["`exclude.txt
+        BOM strip, exact domain vs leading-dot suffix rules`"]:::sched
+        POOL["`**Bounded Worker Pool**
+        1 to 32 workers, max 1 in-flight per host, TCP 443 only`"]:::sched
+        CLI_CHK["`**check Subcommand**
+        Single-host Probe/PKI/CDN to stdout JSON and optional --cbom; skips retry`"]:::sched
+
+        IN_CSV --> POOL
+        IN_EXC -.->|"Skip before DNS or dial, count targets_excluded"| POOL
+    end
+
+    subgraph SG_PROBE["3. SSRF-Guarded Causal TLS Engine — probe.go"]
+        SSRF["`**SSRF and IP Pinning Guard**
+        ValidatePublicAddr, skip DNS64 64:ff9b::/96 in IPv4 mode, Dialer.Control check`"]:::probe
+        SNIFF["`**connSniffer Raw Wire Tap**
+        Multi-segment ClientHello above 1460B, HRR Random, Alert bytes, Non-TLS`"]:::probe
+        PROBES["`**Sequential Probes**
+        min 500ms spacing unless --spacing 0s
+        A: Classical | B: Hybrid 0x11ec | C: Strict PQ | D: TLS 1.2`"]:::probe
+        PROBE_OUT(["`**ProbeResult**
+        pqc_kex_status, downgrade_surface, pinned_ip, PeerCerts, NegotiatedTLS, LegacyTLS12`"]):::probe
+
+        SSRF -->|"Pin first responding IP across up to 3 candidates"| PROBES
+        PROBES <-->|"Tap raw net.Conn Write/Read"| SNIFF
+        PROBES --> PROBE_OUT
+    end
+
+    subgraph SG_POST["4. Intertwined Post-Handshake Analysis — pki.go and cdn.go"]
+        PKI_POOL["`**Wire vs CCADB Multi-Store Verifier**
+        Isolated Chrome, Apple, Microsoft, Mozilla CertPools; flag incomplete wire chain`"]:::pki
+        AIA_CHK{"Any store failed with --aia-fetch?"}:::pki
+        AIA_FETCH["`**Bounded SSRF-Safe AIA Rescue**
+        depth max 2, max 4 reqs, max 64 KiB, max 3 redirects, 3s, CA certs only`"]:::pki
+        PKI_RULES["`**2027 P-256, SC-081v3 and India Rules**
+        Win 02-23 root-only | Browsers 03-15 any-CA | Apple 01-15 signing | SC-081v3 +1s math | CCA Sec 3.4`"]:::pki
+
+        CDN_ATTR["`**5-Signal CDN Attribution**
+        1.CIDR LPM | 2.Cymru ASN | 3.CNAME | 4.Pinned HEAD | 5.Tier-2 Cert Meta`"]:::cdn
+        CDN_OUT(["`**TerminationLayer**
+        EDGE_CDN_TERMINATED, CLOUD_IAAS_OR_LB, or ORIGIN_OR_SELF_HOSTED`"]):::cdn
+
+        PKI_POOL --> AIA_CHK
+        AIA_CHK -->|"Yes with IssuingCertificateURL"| AIA_FETCH
+        AIA_FETCH -->|"Re-verify fullPool across all 4 stores"| PKI_RULES
+        AIA_CHK -->|"No"| PKI_RULES
+        CDN_ATTR --> CDN_OUT
+    end
+
+    subgraph SG_RETRY["5. Confirmation Retry and Evidence Preservation — scan.go"]
+        RETRY_GATE{"Unreachable, MTU drop, or P-256 blocked?"}:::retry
+        RETRY_WAIT["`**Pass 2 Re-Verification**
+        Wait --retry-wait 30s ctx-cancellable, re-run Probe, PKI, CDN`"]:::retry
+        RETRY_PRESERVE{"Pass 1 BLOCKED_P256_CA and Pass 2 Unreachable?"}:::retry
+        KEEP_P1["`**Restore Pass 1 Evidence**
+        retry_confirmed false, append RETRY_PASS2_UNREACHABLE`"]:::retry
+
+        RETRY_GATE -->|"Yes"| RETRY_WAIT
+        RETRY_WAIT --> RETRY_PRESERVE
+        RETRY_PRESERVE -->|"Yes"| KEEP_P1
+    end
+
+    subgraph SG_SINK["6. Split Telemetry, CycloneDX 1.7 CBOM and Static UI — cbom.go and web"]
+        CONVERGE["`**buildScanSummary and Sorted Results**
+        Split EDGE_CDN_TERMINATED vs Non-CDN Origin, sort by host`"]:::sink
+        CBOM["`**GenerateCBOM CycloneDX 1.7**
+        Dedup Raw vs TBS hashes, SPKI keys, combiner to ML-KEM and ECDH`"]:::sink
+        O_JSONL[("`runs/latest.jsonl
+        Atomic JSONL stream`")]:::artifact
+        O_JSON[("`web/data/latest.json
+        Provenance, summary.overall, summary.non_cdn_origin, by_cohort`")]:::artifact
+        O_CBOM[("`web/data/cbom.json
+        bom-1.7.schema.json`")]:::artifact
+        UI["`**Static Observatory — web/index.html**
+        UTC cutoffs, Overall vs Non-CDN toggle, filters, empty-state guard`"]:::sink
+
+        CONVERGE --> O_JSONL
+        CONVERGE --> O_JSON
+        CONVERGE -->|"Probe + PKI + CDN + PeerCerts"| CBOM
+        CBOM -->|"writeJSONAtomic"| O_CBOM
+        O_JSON -->|"fetch ./data/latest.json"| UI
+        O_CBOM -.->|"Static inspect/download link"| UI
+    end
+
+    POOL --> SSRF
+    CLI_CHK -->|"Single-host path"| SSRF
+    B_CCADB -->|"BuildStorePools without OS store"| PKI_POOL
+    B_CDN -->|"NewCDNMatcher prefix table"| CDN_ATTR
+    B_CCADB -.->|"ccadb_sha256 provenance"| O_JSON
+    B_CDN -.->|"cdn_cidrs_sha256 provenance"| O_JSON
+
+    PROBE_OUT -->|"PeerCerts, TLS13Supported, LegacyTLS12, PQCStatus"| PKI_POOL
+    PROBE_OUT -->|"pinned_ip, PeerCerts, Domain"| CDN_ATTR
+    PROBE_OUT -->|"PQCStatus and TLS telemetry"| RETRY_GATE
+    PKI_RULES -->|"PKIResult and p256_any_blocked"| RETRY_GATE
+
+    RETRY_GATE -->|"No, healthy Pass 1"| CONVERGE
+    RETRY_PRESERVE -->|"No, confirmed or recovered"| CONVERGE
+    KEEP_P1 --> CONVERGE
+    CDN_OUT -->|"Masks edge vs exposes origin"| CONVERGE
+
+    style SG_SYNC fill:transparent,stroke:#60a5fa,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_SCHED fill:transparent,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_PROBE fill:transparent,stroke:#34d399,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_POST fill:transparent,stroke:#a78bfa,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_RETRY fill:transparent,stroke:#fb7185,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_SINK fill:transparent,stroke:#38bdf8,stroke-width:1.5px,stroke-dasharray:5 3
+```
+
+### Decision Trees & CycloneDX 1.7 Dependency Graph
+
+How wire-level probe differences (`probe.go`), cross-signed multi-path X.509 verification (`pki.go`), and the CycloneDX 1.7 asset graph (`cbom.go`) resolve without opaque numeric scores:
+
+```mermaid
+flowchart LR
+    classDef probe fill:#065f46,stroke:#34d399,stroke-width:2px,color:#ecfdf5
+    classDef pki fill:#4c1d95,stroke:#a78bfa,stroke-width:2px,color:#f5f3ff
+    classDef cbom fill:#0f4c81,stroke:#60a5fa,stroke-width:2px,color:#f8fafc
+    classDef good fill:#14532d,stroke:#4ade80,stroke-width:2px,color:#f0fdf4
+    classDef warn fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fffbeb
+    classDef bad fill:#7f1d1d,stroke:#f87171,stroke-width:2px,color:#fef2f2
+
+    subgraph SG_KEX["A. Causal PQC Wire Classification — probe.go ClassifyPQC"]
+        PA_PB["`Probe A Classical vs Probe B Hybrid
+        Probes C and D skipped under --fast`"]:::probe
+        PA_PB -->|"B negotiated PQ curve"| ST_PREF(["PQC_HYBRID_PREFERRED"]):::good
+        PA_PB -->|"A failed and B failed"| ST_UNR(["UNREACHABLE_CONTROL_FAILED"]):::bad
+        PA_PB -->|"A OK and B failed: Alert, Reset, Timeout, EOF"| ST_MTU(["PQC_MIDDLEBOX_OR_MTU_DROP"]):::bad
+        PA_PB -->|"B negotiated TLS 1.2"| ST_12(["CLASSICAL_TLS12_ONLY"]):::bad
+        PA_PB -->|"B classical TLS 1.3 and C strict-PQ OK"| ST_NP(["PQC_SUPPORTED_NOT_PREFERRED"]):::warn
+        PA_PB -->|"B classical TLS 1.3 and C failed or skipped"| ST_13(["CLASSICAL_TLS13_ONLY"]):::warn
+    end
+
+    subgraph SG_P256["B. Multi-Path 2027 P-256 CA Evaluation — pki.go populateStoreVerdicts"]
+        CHAINS["`All Verified Chains via leaf.Verify
+        wirePool vs fullPool plus optional AIA`"]:::pki
+        P_WIN["`Microsoft Store Feb 23
+        ChainHasP256RootOnly`"]:::pki
+        P_BRW["`Chrome, Edge, Firefox, Apple Mar 15
+        ChainHasAnyP256CA`"]:::pki
+        P_A15["`Apple Direct Issuer Jan 15
+        chain 1 P-256 and notBefore on/after 2027-01-15`"]:::pki
+        V_RES{"Tainted vs Untainted Paths"}:::pki
+
+        CHAINS -->|"0 valid paths"| V_PRIV(["UNTRUSTED_OR_PRIVATE_PKI"]):::warn
+        CHAINS --> P_WIN --> V_RES
+        CHAINS --> P_BRW --> V_RES
+        CHAINS --> P_A15 -->|"if triggered"| V_A15(["apple_jan15_signing_violation = true"]):::bad
+
+        V_RES -->|"0 tainted chains"| V_CLN(["CLEAN_NON_P256_CA"]):::good
+        V_RES -->|"At least 1 untainted cross-sign"| V_MIX(["CROSS_SIGN_SURVIVES_MIXED_PATHS"]):::warn
+        V_RES -->|"All valid chains tainted"| V_BLK(["BLOCKED_P256_CA"]):::bad
+    end
+
+    subgraph SG_CBOM["C. CycloneDX 1.7 Asset Topology — cbom.go GenerateCBOM"]
+        C_PROTO["`protocol: tls://host:443
+        separate -tls12 component if Probe D OK`"]:::cbom
+        C_COMB["`combiner: X25519MLKEM768
+        NIST quantum level 3`"]:::cbom
+        C_MLKEM["`ML-KEM-768
+        family ML-KEM, level 3`"]:::cbom
+        C_ECDH["`ECDH-X25519
+        curve other/Curve25519, level 0`"]:::cbom
+        C_AEAD["`AEAD and Hash
+        IANA hex ID via tls.CipherSuites`"]:::cbom
+        C_CERT["`certificate
+        hashes: SHA-256 Raw DER
+        fingerprint: SHA-256 RawTBSCertificate`"]:::cbom
+        C_SIG["`signature
+        ECDSA, RSASSA-PKCS1, RSASSA-PSS, EdDSA, ML-DSA`"]:::cbom
+        C_SPKI["`related-crypto-material
+        SPKI public key SHA-256`"]:::cbom
+
+        C_PROTO -->|"cipherSuites.algorithms and dependsOn; tlsGroups names group"| C_COMB
+        C_PROTO -->|"cipherSuites.algorithms"| C_AEAD
+        C_PROTO -->|"relatedCryptographicAssets"| C_CERT
+        C_COMB -->|"dependsOn"| C_MLKEM
+        C_COMB -->|"dependsOn"| C_ECDH
+        C_CERT -->|"dependsOn"| C_SIG
+        C_CERT -->|"dependsOn"| C_SPKI
+    end
+
+    style SG_KEX fill:transparent,stroke:#34d399,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_P256 fill:transparent,stroke:#a78bfa,stroke-width:1.5px,stroke-dasharray:5 3
+    style SG_CBOM fill:transparent,stroke:#60a5fa,stroke-width:1.5px,stroke-dasharray:5 3
+```
+
 ---
 
 ## Causal TLS Probe Matrix
