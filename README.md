@@ -1,7 +1,6 @@
 # pqc-pki-obs
 
 [![CI](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/ci.yml/badge.svg)](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/pushkarreddyy/pqc-pki-obs)](https://github.com/pushkarreddyy/pqc-pki-obs/releases)
 [![Go 1.27.5](https://img.shields.io/badge/Go-1.27.5%20%28CGO__ENABLED%3D0%29-00ADD8?logo=go&logoColor=white)](go.mod)
 [![CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-0F4C81)](cbom.go)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
