@@ -1,4 +1,4 @@
 *.exe
-runs/
-data/
+/runs/
+/data/
 .vscode/

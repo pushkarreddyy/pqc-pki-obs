@@ -1,13 +1,45 @@
 # pqc-pki-obs
 
 [![CI](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/ci.yml/badge.svg)](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/ci.yml)
+[![Observatory](https://github.com/pushkarreddyy/pqc-pki-obs/actions/workflows/pages.yml/badge.svg)](https://pushkarreddyy.github.io/pqc-pki-obs/)
 [![Go 1.27.5](https://img.shields.io/badge/Go-1.27.5%20%28CGO__ENABLED%3D0%29-00ADD8?logo=go&logoColor=white)](go.mod)
 [![CycloneDX 1.7](https://img.shields.io/badge/CBOM-CycloneDX%201.7-0F4C81)](cbom.go)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[Architecture](#architecture--zero-dependency-stack) · [Decision Graphs](#decision-trees--cyclonedx-17-dependency-graph) · [Probe Matrix](#causal-tls-probe-matrix) · [2027 P-256 & SC-081v3](#multi-program-2027-p-256-ca-distrust-sc-081v3--india-policy-checks) · [CDN Split](#5-signal-cdn-edge-vs-origin-attribution--split-reporting) · [CBOM](#cyclonedx-17-ecma-424-2nd-edition-cbom-export) · [Quickstart](#reproducible-cli-quickstart)
+[**Live Observatory Dashboard**](https://pushkarreddyy.github.io/pqc-pki-obs/) · [2026-12-30 Findings](#verified-public-cohort-snapshot-2026-12-30t121227z) · [Architecture](#architecture--zero-dependency-stack) · [Decision Graphs](#decision-trees--cyclonedx-17-dependency-graph) · [Probe Matrix](#causal-tls-probe-matrix) · [Quickstart](#reproducible-cli-quickstart)
 
 **Post-Quantum TLS & 2027 WebPKI Transition Observatory** — a single-binary, standard-library-only Go (`1.27.5`, `CGO_ENABLED=0`) measurement tool for auditing post-quantum hybrid key exchange, legacy TLS 1.2 downgrade exposure, CDN edge termination masking, 2027 ECDSA P-256 CA distrust paths, CA/Browser Forum `SC-081v3` certificate lifetimes, and CycloneDX 1.7 Cryptographic Bills of Materials (CBOM).
+
+---
+
+## Verified Public Cohort Snapshot (`2026-12-30T12:12:27Z`)
+
+**Live Dashboard:** [`https://pushkarreddyy.github.io/pqc-pki-obs/`](https://pushkarreddyy.github.io/pqc-pki-obs/) · **Dataset:** [`web/data/latest.json`](web/data/latest.json) · **CycloneDX 1.7 CBOM:** [`web/data/cbom.json`](web/data/cbom.json) · **Target List:** [`targets.csv`](targets.csv)
+
+Scanned **88 live DNS-verified endpoints** curated strictly from official public registries ([RBI Banklinks `.bank.in` directory](https://rbi.org.in/Scripts/Banklinks.aspx), [MeitY CCA Licensed CAs](https://cca.gov.in/licensed_ca.html), Indian DPI/`.gov.in` portals, and Canadian OSFI Big Six / federal portals) from a single vantage using `--workers 8 --timeout 8s --spacing 500ms --retry-wait 30s --aia-fetch --redact-edge-pop` (synced CCADB bundle `a6df22f0...` and CDN CIDRs `ed3bcc3b...` at `2026-12-30T12:09:55Z`).
+
+### Key Empirical Findings
+
+- **CDN Edge Masking (`55.2%` Overall vs. `24.0%` Non-CDN Origin PQC):** Out of `87` reachable endpoints (`1` unreachable: `bankofmaharashtra.bank.in` `:443` timeout across 2× retry), **`48/87` (`55.2%`)** negotiated `X25519MLKEM768`. However, **`36/37` (`97.3%`)** `EDGE_CDN_TERMINATED` endpoints terminate PQC at a CDN (`Akamai`, `Cloudflare`, `CloudFront`, `Fastly`, `Imperva`, `Azure Front Door`), whereas only **`12/50` (`24.0%`)** reachable non-CDN origin/LB endpoints support `X25519MLKEM768`. Among India's `.bank.in` Public Sector Banks, **`0/9` reachable non-CDN origin PSBs (`0.0%`)** negotiate PQC.
+- **2027 P-256 CA Distrust Split (`5` Browsers-Blocked, `2` Post-Cutoff Expiries):** `5` endpoints chained strictly through ECDSA P-256 intermediates (`BLOCKED_P256_CA` across Chrome, Edge, Firefox, Apple for `2027-03-15`), while `0` failed Windows root-only (`2027-02-23`):
+  - **Expiring *after* March 15, 2027 (require explicit rotation off Sectigo `E36`):** `www.bankofcanada.ca` (`notAfter: 2027-06-03`, Windows `CLEAN_NON_P256_CA`) and `www.idfcfirst.bank.in` (`notAfter: 2027-04-11`, Windows `CLEAN_NON_P256_CA`).
+  - **Short-lived `WE1` certificates (`notAfter` Feb 19–21, 2027; `CROSS_SIGN_SURVIVES_MIXED_PATHS` on Windows):** `www.kotak.bank.in`, `www.pantasign.com`, and `pq.cloudflareresearch.com`.
+- **India CCA §3.4 TLS 1.3 Audit (`2026-12-30`):** Across `19` verified public CCA-licensed CA portals, `2/19` (`www.e-mudhra.com`, `www.safescrypt.com`) negotiated `CLASSICAL_TLS12_ONLY` (`NON_COMPLIANT_NO_TLS13`), and `2/19` (`www.ncodesolutions.com`, `www.safescrypt.com`) omitted intermediates on the wire (`server_chain_incomplete: true`, rescued offline). Notably, `cca.gov.in`, `www.gst.gov.in`, and Canada's `www.cyber.gc.ca` also negotiated `CLASSICAL_TLS12_ONLY`.
+- **`SC-081v3` `+1s` Precision & Classical-Rejected Anomaly:** `www.gst.gov.in` and `www.safescrypt.com` both triggered `EXCEEDS_SHOULD_BUFFER` on GlobalSign `199.00001157d` (`199d + 1s` inclusive) certificates. Both `uidai.gov.in` and `myaadhaar.uidai.gov.in` rejected classical-only Probe A (`handshake failure`) while negotiating `X25519MLKEM768` (`0x11ec`) on Probe B (`CLASSICAL_PROBE_A_REJECTED`).
+
+### Cohort Breakdown (`Overall` / `Non-CDN Origin`)
+
+| Cohort | Scanned (Reach) | `X25519MLKEM768` Overall | `X25519MLKEM768` Non-CDN Origin | `CLASSICAL_TLS12_ONLY` | Browser `BLOCKED_P256_CA` | Other Notable Signals |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `india_cca_licensed_cas` | `19` (`19`) | `7/19` | `4/16` | `2` (`NON_COMPLIANT_NO_TLS13`) | `1` (`www.pantasign.com`) | `2` incomplete wire chains |
+| `india_rbi_psb` (`.bank.in`) | `12` (`11`) | `2/11` | `0/9` (`0.0%`) | `0` | `0` | `1` `:443` timeout (`bankofmaharashtra.bank.in`) |
+| `india_rbi_private_sfb_pay` | `28` (`28`) | `19/28` | `5/14` | `2` (`cityunionbank`, `bandhan`) | `2` (`idfcfirst`, `kotak`) | `1` post-Mar-15 expiry (`2027-04-11`) |
+| `india_dpi_and_regulators` | `14` (`14`) | `8/14` | `2/8` | `2` (`cca.gov.in`, `www.gst.gov.in`) | `0` | `2` `CLASSICAL_PROBE_A_REJECTED` (`uidai`) |
+| `canada_osfi_and_gov` | `10` (`10`) | `8/10` | `0/1` (`www.cyber.gc.ca` TLS 1.2) | `1` (`www.cyber.gc.ca`) | `1` (`www.bankofcanada.ca`) | `1` post-Mar-15 expiry (`2027-06-03`); `www.canada.ca` CDN TLS 1.3 Classical |
+| `global_benchmark` | `5` (`5`) | `4/5` | `1/2` | `0` | `1` (`pq.cloudflareresearch.com`) | `github.com` non-CDN classical TLS 1.3 |
+| **Total** | **`88` (`87`)** | **`48/87` (`55.2%`)** | **`12/50` (`24.0%`)** | **`7/87`** | **`5/87`** | `6` confirmed on 2× retry; `0` `SC-081v3` MUST violations |
+
+---
 
 ## Problem Statement
 
@@ -37,7 +69,7 @@ Conventional TLS and certificate scanners systematically misclassify real-world 
 
 - **Toolchain**: `Go 1.27.5` ([`go.mod`](go.mod)), pure Go standard library with zero third-party module dependencies, compiled with `CGO_ENABLED=0` into a standalone binary.
 - **Dashboard**: Single static HTML/CSS/JS page ([`web/index.html`](web/index.html)) with no Node.js, npm, build pipeline, Docker, WSL2, SQLite, or DuckDB dependencies.
-- **No Pre-Baked Snapshot**: `data/` and `runs/` are excluded by [`.gitignore`](.gitignore), and no synthetic `web/data/latest.json` or `web/data/cbom.json` is shipped. When `./data/latest.json` is absent, [`web/index.html`](web/index.html) displays an explicit empty-state banner with reproduction commands rather than placeholder data.
+- **Reproducible Snapshot vs. Empty-State Fallback**: `data/` and `runs/` are excluded by [`.gitignore`](.gitignore), while [`web/data/latest.json`](web/data/latest.json) and [`web/data/cbom.json`](web/data/cbom.json) ship the verified `2026-12-30T12:12:27Z` public registry snapshot from [`targets.csv`](targets.csv) (zero synthetic records). If `./data/latest.json` is absent or removed locally, [`web/index.html`](web/index.html) displays an explicit empty-state banner with reproduction commands rather than placeholder data.
 
 | File | Responsibility |
 | :--- | :--- |
@@ -433,14 +465,15 @@ Flags:
 - `--cbom <path>` (optional; writes a CycloneDX 1.7 CBOM JSON file)
 - `--aia-fetch` (default `false`, enable bounded AIA intermediate fetching)
 - `--no-http` (default `false`, skip HTTP `HEAD` probe during CDN attribution)
+- `--redact-edge-pop` (default `false`, mask Anycast edge PoP codes in HTTP header evidence)
 - `--cohort <name>` (optional cohort label passed to PKI evaluation)
 
 ### 4. Run a Cohort Scan (`scan`)
 
-Prepare a CSV with `domain,cohort` columns (see [`targets.example.csv`](targets.example.csv)) and run:
+Prepare a CSV with `domain,cohort` columns (see [`targets.csv`](targets.csv) and [`targets.example.csv`](targets.example.csv)) and run:
 
 ```bash
-./pqc-pki-obs scan --targets targets.example.csv
+./pqc-pki-obs scan --targets targets.csv --aia-fetch --redact-edge-pop
 ```
 
 Default flags:
@@ -455,11 +488,11 @@ Default flags:
 - `--timeout <dur>`: Per-probe timeout (default `8s`).
 - `--spacing <dur>`: Inter-probe delay per host (default `500ms`).
 - `--retry-wait <dur>`: Wait before confirmation retry pass (default `30s`).
-- `--fast`, `--ipv6`, `--aia-fetch`, `--no-http`, `--alpn` (defaults: `false`, `false`, `false`, `false`, `h2,http/1.1`).
+- `--fast`, `--ipv6`, `--aia-fetch`, `--no-http`, `--redact-edge-pop`, `--alpn` (defaults: `false`, `false`, `false`, `false`, `false`, `h2,http/1.1`).
 
 ### 5. View the Static Dashboard
 
-Serve `web/` over HTTP using any static file server (browsers block relative `fetch("./data/latest.json")` over `file://`):
+Visit the deployed GitHub Pages observatory at [`https://pushkarreddyy.github.io/pqc-pki-obs/`](https://pushkarreddyy.github.io/pqc-pki-obs/), or serve `web/` locally over HTTP using any static file server (browsers block relative `fetch("./data/latest.json")` over `file://`):
 
 ```bash
 python -m http.server 8080 --directory web   # or python3
