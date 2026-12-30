@@ -60,6 +60,7 @@ type CDNConfig struct {
 	Matcher       *CDNMatcher
 	PeerCerts     []*x509.Certificate
 	NoHTTP        bool
+	RedactEdgePoP bool
 	Timeout       time.Duration
 	LookupTXTFn   func(ctx context.Context, name string) ([]string, error)
 	LookupCNAMEFn func(ctx context.Context, host string) (string, error)
@@ -336,7 +337,48 @@ func AnalyzeCDN(ctx context.Context, cfg CDNConfig) (*CDNResult, error) {
 
 	// Aggregate final termination layer and visibility posture.
 	classifyCDNResult(res)
+	if cfg.RedactEdgePoP {
+		redactEdgePoPSignals(res.Signals)
+	}
 	return res, nil
+}
+
+func redactEdgePoPSignals(signals []CDNSignal) {
+	for i := range signals {
+		if signals[i].Signal != "http_header" {
+			continue
+		}
+		ev := signals[i].Evidence
+		switch {
+		case strings.HasPrefix(ev, "cf-ray: "):
+			val := strings.TrimPrefix(ev, "cf-ray: ")
+			var masked []string
+			for _, part := range strings.Split(val, ",") {
+				p := strings.TrimSpace(part)
+				if dash := strings.LastIndexByte(p, '-'); dash >= 0 && dash+1 < len(p) {
+					masked = append(masked, p[:dash+1]+"[POP]")
+				} else if p != "" {
+					masked = append(masked, p)
+				}
+			}
+			if len(masked) > 0 {
+				signals[i].Evidence = "cf-ray: " + strings.Join(masked, ", ")
+			}
+		case strings.HasPrefix(ev, "x-amz-cf-pop: "):
+			signals[i].Evidence = "x-amz-cf-pop: [POP]"
+		case strings.HasPrefix(ev, "x-served-by: "):
+			signals[i].Evidence = "x-served-by: cache-[POP]"
+		case strings.HasPrefix(ev, "x-azure-ref: "):
+			if bIdx := strings.Index(ev, "Ref B:"); bIdx >= 0 {
+				tail := ev[bIdx:]
+				if cIdx := strings.Index(tail, "Ref C:"); cIdx >= 0 {
+					signals[i].Evidence = ev[:bIdx] + "Ref B: [POP] " + tail[cIdx:]
+				} else {
+					signals[i].Evidence = ev[:bIdx] + "Ref B: [POP]"
+				}
+			}
+		}
+	}
 }
 
 func collectCymruSignals(ctx context.Context, cfg CDNConfig, ip netip.Addr, res *CDNResult) error {

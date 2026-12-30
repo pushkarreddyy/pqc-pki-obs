@@ -99,8 +99,8 @@ func main() { os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stder
 func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	usage := "Usage: pqc-pki-obs <sync-ccadb|check|scan> [flags] [args]\n" +
 		"  sync-ccadb --out <path> --cdn-out <path> [--timeout 120s]\n" +
-		"  check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] [--ccadb <path>] [--cdn-cidrs <path>] [--cbom <path>] [--aia-fetch] [--no-http] [--cohort <name>] <domain>\n" +
-		"  scan --targets <csv> [--exclude <path>] [--ccadb data/ccadb-bundle.json] [--cdn-cidrs data/cdn-cidrs.json] [--out-jsonl runs/latest.jsonl] [--out-json web/data/latest.json] [--out-cbom web/data/cbom.json] [--workers 10] [--timeout 8s] [--spacing 500ms] [--retry-wait 30s] [--fast] [--ipv6] [--aia-fetch] [--no-http] [--alpn h2,http/1.1]\n"
+		"  check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] [--ccadb <path>] [--cdn-cidrs <path>] [--cbom <path>] [--aia-fetch] [--no-http] [--redact-edge-pop] [--cohort <name>] <domain>\n" +
+		"  scan --targets <csv> [--exclude <path>] [--ccadb data/ccadb-bundle.json] [--cdn-cidrs data/cdn-cidrs.json] [--out-jsonl runs/latest.jsonl] [--out-json web/data/latest.json] [--out-cbom web/data/cbom.json] [--workers 10] [--timeout 8s] [--spacing 500ms] [--retry-wait 30s] [--fast] [--ipv6] [--aia-fetch] [--no-http] [--redact-edge-pop] [--alpn h2,http/1.1]\n"
 	if len(args) == 0 {
 		fmt.Fprint(stderr, usage)
 		return 2
@@ -191,7 +191,7 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, prob
 		prober = RunProbe
 	}
 	var timeout time.Duration
-	var fast, useIPv6, aiaFetch, noHTTP bool
+	var fast, useIPv6, aiaFetch, noHTTP, redactEdgePoP bool
 	var alpnRaw, ccadbPath, cdnPath, cbomPath, cohort string
 	fs := flag.NewFlagSet("check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -204,12 +204,13 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, prob
 	fs.StringVar(&cbomPath, "cbom", "", "output CycloneDX 1.7 CBOM JSON path")
 	fs.BoolVar(&aiaFetch, "aia-fetch", false, "enable bounded AIA intermediate fetching")
 	fs.BoolVar(&noHTTP, "no-http", false, "skip HTTP HEAD probe during CDN attribution")
+	fs.BoolVar(&redactEdgePoP, "redact-edge-pop", false, "redact Anycast edge PoP codes from HTTP header evidence")
 	fs.StringVar(&cohort, "cohort", "", "optional cohort label for PKI evaluation")
 	if code, ok := parseFlags(fs, args); !ok {
 		return code
 	}
 	if timeout <= 0 || fs.NArg() != 1 {
-		fmt.Fprintln(stderr, "check: usage: check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] [--ccadb <path>] [--cdn-cidrs <path>] [--cbom <path>] [--aia-fetch] [--no-http] [--cohort <name>] <domain>")
+		fmt.Fprintln(stderr, "check: usage: check [--timeout 8s] [--fast] [--ipv6] [--alpn h2,http/1.1] [--ccadb <path>] [--cdn-cidrs <path>] [--cbom <path>] [--aia-fetch] [--no-http] [--redact-edge-pop] [--cohort <name>] <domain>")
 		return 2
 	}
 	domain := fs.Arg(0)
@@ -294,13 +295,14 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer, prob
 				port = 443
 			}
 			cdnRes, err := AnalyzeCDN(ctx, CDNConfig{
-				Domain:    domain,
-				PinnedIP:  ip,
-				Port:      port,
-				Matcher:   matcher,
-				PeerCerts: res.PeerCerts,
-				NoHTTP:    noHTTP,
-				Timeout:   timeout,
+				Domain:        domain,
+				PinnedIP:      ip,
+				Port:          port,
+				Matcher:       matcher,
+				PeerCerts:     res.PeerCerts,
+				NoHTTP:        noHTTP,
+				RedactEdgePoP: redactEdgePoP,
+				Timeout:       timeout,
 			})
 			if err != nil {
 				fmt.Fprintf(stderr, "check: CDN analysis: %v\n", err)

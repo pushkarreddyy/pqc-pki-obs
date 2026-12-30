@@ -713,3 +713,42 @@ func TestAnalyzeCDN_AllSignalsAndEdgeCases(t *testing.T) {
 		}
 	})
 }
+
+func TestRedactEdgePoPSignals(t *testing.T) {
+	t.Parallel()
+	now := time.Now().UTC()
+	cert := makeTestCDNLeafCert(t, "pop.example.test", "Test Org", "Test CA", "Test CA",
+		[]string{"pop.example.test"}, now.Add(-1*time.Hour), now.Add(24*time.Hour))
+
+	port, _ := startCDNTestTLSServer(t, cert, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Cf-Ray", "99aabbcc1122-XYZ")
+		w.Header().Set("X-Amz-Cf-Pop", "XYZ50-P1")
+		w.Header().Set("X-Served-By", "cache-xyz123-XYZ")
+		w.Header().Set("X-Azure-Ref", "Ref A: AAA Ref B: XYZEDGE01 Ref C: BBB")
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	res, err := AnalyzeCDN(t.Context(), CDNConfig{
+		Domain:   "pop.example.test",
+		PinnedIP: netip.MustParseAddr("127.0.0.1"),
+		Port:     port,
+		Timeout:  3 * time.Second,
+		LookupTXTFn: func(_ context.Context, _ string) ([]string, error) {
+			return []string{"13335 | 104.16.0.0/13 | US | arin | 2014-03-28"}, nil
+		},
+		LookupCNAMEFn: func(_ context.Context, h string) (string, error) { return h + ".", nil },
+		RedactEdgePoP: true,
+		allowLoopback: true,
+	})
+	if err != nil {
+		t.Fatalf("AnalyzeCDN(RedactEdgePoP) failed: %v", err)
+	}
+	if res.TerminationLayer != TerminationEdgeCDN || res.AttributedProvider != "cloudflare" {
+		t.Fatalf("got (%s, %q), want (EDGE_CDN_TERMINATED, cloudflare)", res.TerminationLayer, res.AttributedProvider)
+	}
+	for _, sig := range res.Signals {
+		if strings.Contains(strings.ToUpper(sig.Evidence), "XYZ") {
+			t.Fatalf("RedactEdgePoP left raw PoP token in evidence: %+v", sig)
+		}
+	}
+}

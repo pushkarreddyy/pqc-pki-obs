@@ -56,6 +56,7 @@ type scanConfig struct {
 	UseIPv6         bool
 	AIAFetch        bool
 	NoHTTP          bool
+	RedactEdgePoP   bool
 	ALPN            []string
 }
 
@@ -174,6 +175,7 @@ func runScan(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs.BoolVar(&cfg.UseIPv6, "ipv6", false, "probe IPv6 addresses")
 	fs.BoolVar(&cfg.AIAFetch, "aia-fetch", false, "enable bounded AIA intermediate fetching")
 	fs.BoolVar(&cfg.NoHTTP, "no-http", false, "skip HTTP HEAD probe during CDN attribution")
+	fs.BoolVar(&cfg.RedactEdgePoP, "redact-edge-pop", false, "redact Anycast edge PoP codes from HTTP header evidence")
 	fs.StringVar(&alpnRaw, "alpn", "h2,http/1.1", "comma-separated ALPN list")
 
 	if code, ok := parseFlags(fs, args); !ok {
@@ -579,13 +581,14 @@ func scanOneTarget(
 	if matcher != nil {
 		if ip, parseErr := netip.ParseAddr(strings.TrimSpace(probeRes.PinnedIP)); parseErr == nil && ip.IsValid() {
 			cdnRes, err = deps.CDNFn(ctx, CDNConfig{
-				Domain:    target.Domain,
-				PinnedIP:  ip,
-				Port:      443,
-				Matcher:   matcher,
-				PeerCerts: probeRes.PeerCerts,
-				NoHTTP:    cfg.NoHTTP,
-				Timeout:   cfg.Timeout,
+				Domain:        target.Domain,
+				PinnedIP:      ip,
+				Port:          443,
+				Matcher:       matcher,
+				PeerCerts:     probeRes.PeerCerts,
+				NoHTTP:        cfg.NoHTTP,
+				RedactEdgePoP: cfg.RedactEdgePoP,
+				Timeout:       cfg.Timeout,
 			})
 			if err != nil {
 				if ctx.Err() != nil {
