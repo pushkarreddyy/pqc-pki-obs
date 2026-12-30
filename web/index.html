@@ -5,134 +5,90 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="text-scale" content="scale">
-  <title>pqc-pki-obs — Post-Quantum TLS &amp; 2027 WebPKI Transition Observatory</title>
+  <title>pqc-pki-obs — Post-Quantum TLS &amp; 2027 WebPKI Observatory</title>
   <style>
     :root {
       color-scheme: light dark;
 
-      --bg-light: #f6f8fa;
-      --bg-dark: #0d1117;
+      --bg-light: #f6f7f9;
+      --bg-dark: #090b0f;
       --surface-light: #ffffff;
-      --surface-dark: #161b22;
-      --surface-alt-light: #eef2f6;
-      --surface-alt-dark: #1f2630;
-      --text-light: #17202a;
-      --text-dark: #e6edf3;
-      --muted-light: #4b5563;
-      --muted-dark: #9ca8b7;
-      --border-light: #cfd8e3;
-      --border-dark: #323c4a;
-      --accent-light: #0f4c81;
-      --accent-dark: #58a6ff;
-      --accent-ink-light: #ffffff;
-      --accent-ink-dark: #09131f;
+      --surface-dark: #0f131a;
+      --surface-2-light: #eff2f6;
+      --surface-2-dark: #161c26;
+      --line-light: #d7dee7;
+      --line-dark: #1f2735;
+      --line-strong-light: #b6c2d1;
+      --line-strong-dark: #313d52;
 
-      --ok-bg-light: #e6f4ea;
-      --ok-bg-dark: #132d1f;
-      --ok-fg-light: #0f5132;
-      --ok-fg-dark: #7ee787;
-      --ok-bd-light: #86c79c;
-      --ok-bd-dark: #2ea043;
+      --ink-light: #111827;
+      --ink-dark: #edf2f7;
+      --muted-light: #526071;
+      --muted-dark: #8896aa;
 
-      --warn-bg-light: #fff6db;
-      --warn-bg-dark: #2f2308;
-      --warn-fg-light: #7a4b00;
-      --warn-fg-dark: #f2cc60;
-      --warn-bd-light: #d9a441;
-      --warn-bd-dark: #bb8009;
+      --pq-light: #0d7a6c;
+      --pq-dark: #2dd4bf;
+      --pq-bg-light: #e5f6f3;
+      --pq-bg-dark: #0d2b29;
 
-      --bad-bg-light: #fde8e8;
-      --bad-bg-dark: #361619;
-      --bad-fg-light: #8b1c1c;
-      --bad-fg-dark: #ff8b8b;
-      --bad-bd-light: #d98282;
-      --bad-bd-dark: #da3633;
+      --edge-light: #0369a1;
+      --edge-dark: #38bdf8;
+      --edge-bg-light: #e6f4fb;
+      --edge-bg-dark: #0e2739;
 
-      --neutral-bg-light: #edf1f5;
-      --neutral-bg-dark: #212832;
-      --neutral-fg-light: #334155;
-      --neutral-fg-dark: #b6c2cf;
-      --neutral-bd-light: #b8c4d2;
-      --neutral-bd-dark: #485363;
+      --warn-light: #a15c07;
+      --warn-dark: #f5b942;
+      --warn-bg-light: #fef5e2;
+      --warn-bg-dark: #2c2009;
 
-      --bg: var(--bg-light);
-      --surface: var(--surface-light);
-      --surface-alt: var(--surface-alt-light);
-      --text: var(--text-light);
-      --muted: var(--muted-light);
-      --border: var(--border-light);
-      --accent: var(--accent-light);
-      --accent-ink: var(--accent-ink-light);
+      --bad-light: #b91c1c;
+      --bad-dark: #f87171;
+      --bad-bg-light: #fdeaea;
+      --bad-bg-dark: #331317;
 
-      --ok-bg: var(--ok-bg-light);
-      --ok-fg: var(--ok-fg-light);
-      --ok-bd: var(--ok-bd-light);
-      --warn-bg: var(--warn-bg-light);
-      --warn-fg: var(--warn-fg-light);
-      --warn-bd: var(--warn-bd-light);
-      --bad-bg: var(--bad-bg-light);
-      --bad-fg: var(--bad-fg-light);
-      --bad-bd: var(--bad-bd-light);
-      --neutral-bg: var(--neutral-bg-light);
-      --neutral-fg: var(--neutral-fg-light);
-      --neutral-bd: var(--neutral-bd-light);
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+      --line: light-dark(var(--line-light), var(--line-dark));
+      --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
+      --ink: light-dark(var(--ink-light), var(--ink-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+
+      --pq: light-dark(var(--pq-light), var(--pq-dark));
+      --pq-bg: light-dark(var(--pq-bg-light), var(--pq-bg-dark));
+      --edge: light-dark(var(--edge-light), var(--edge-dark));
+      --edge-bg: light-dark(var(--edge-bg-light), var(--edge-bg-dark));
+      --warn: light-dark(var(--warn-light), var(--warn-dark));
+      --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+      --bad: light-dark(var(--bad-light), var(--bad-dark));
+      --bad-bg: light-dark(var(--bad-bg-light), var(--bad-bg-dark));
 
       --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --radius: 0.5rem;
-      --focus-ring: 2px solid var(--accent);
-      scrollbar-color: var(--muted) var(--surface-alt);
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      --focus-ring: 2px solid var(--edge);
+      scrollbar-color: var(--line-strong) var(--bg);
     }
 
-    @media (prefers-color-scheme: dark) {
+    :root[data-theme="dark"] { color-scheme: dark; }
+    :root[data-theme="light"] { color-scheme: light; }
+
+    @supports not (color: light-dark(white, black)) {
       :root {
         --bg: var(--bg-dark);
         --surface: var(--surface-dark);
-        --surface-alt: var(--surface-alt-dark);
-        --text: var(--text-dark);
+        --surface-2: var(--surface-2-dark);
+        --line: var(--line-dark);
+        --line-strong: var(--line-strong-dark);
+        --ink: var(--ink-dark);
         --muted: var(--muted-dark);
-        --border: var(--border-dark);
-        --accent: var(--accent-dark);
-        --accent-ink: var(--accent-ink-dark);
-
-        --ok-bg: var(--ok-bg-dark);
-        --ok-fg: var(--ok-fg-dark);
-        --ok-bd: var(--ok-bd-dark);
+        --pq: var(--pq-dark);
+        --pq-bg: var(--pq-bg-dark);
+        --edge: var(--edge-dark);
+        --edge-bg: var(--edge-bg-dark);
+        --warn: var(--warn-dark);
         --warn-bg: var(--warn-bg-dark);
-        --warn-fg: var(--warn-fg-dark);
-        --warn-bd: var(--warn-bd-dark);
+        --bad: var(--bad-dark);
         --bad-bg: var(--bad-bg-dark);
-        --bad-fg: var(--bad-fg-dark);
-        --bad-bd: var(--bad-bd-dark);
-        --neutral-bg: var(--neutral-bg-dark);
-        --neutral-fg: var(--neutral-fg-dark);
-        --neutral-bd: var(--neutral-bd-dark);
-      }
-    }
-
-    @supports (color: light-dark(white, black)) {
-      :root {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-        --accent: light-dark(var(--accent-light), var(--accent-dark));
-        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
-
-        --ok-bg: light-dark(var(--ok-bg-light), var(--ok-bg-dark));
-        --ok-fg: light-dark(var(--ok-fg-light), var(--ok-fg-dark));
-        --ok-bd: light-dark(var(--ok-bd-light), var(--ok-bd-dark));
-        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
-        --warn-fg: light-dark(var(--warn-fg-light), var(--warn-fg-dark));
-        --warn-bd: light-dark(var(--warn-bd-light), var(--warn-bd-dark));
-        --bad-bg: light-dark(var(--bad-bg-light), var(--bad-bg-dark));
-        --bad-fg: light-dark(var(--bad-fg-light), var(--bad-fg-dark));
-        --bad-bd: light-dark(var(--bad-bd-light), var(--bad-bd-dark));
-        --neutral-bg: light-dark(var(--neutral-bg-light), var(--neutral-bg-dark));
-        --neutral-fg: light-dark(var(--neutral-fg-light), var(--neutral-fg-dark));
-        --neutral-bd: light-dark(var(--neutral-bd-light), var(--neutral-bd-dark));
       }
     }
 
@@ -142,13 +98,19 @@
       box-sizing: border-box;
     }
 
+    html {
+      font-size: 16px;
+    }
+
     body {
       margin: 0;
       font-family: var(--font-sans);
-      line-height: 1.5;
+      line-height: 1.48;
       background-color: var(--bg);
-      color: var(--text);
-      accent-color: var(--accent);
+      color: var(--ink);
+      accent-color: var(--pq);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
 
     :focus-visible {
@@ -169,343 +131,707 @@
       display: none !important;
     }
 
-    .shell {
-      max-inline-size: 92rem;
-      margin-inline: auto;
-      padding-inline: clamp(0.875rem, 2.5vw, 1.75rem);
-      padding-block: 1.25rem 2.5rem;
-      display: grid;
-      gap: 1.25rem;
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.125rem;
-    }
-
-    .hero {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.875rem;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.95rem);
-      line-height: 1.2;
-      letter-spacing: -0.015em;
-    }
-
-    h2 {
-      margin: 0 0 0.625rem;
-      font-size: 1.05rem;
-      line-height: 1.3;
-    }
-
-    .subtitle {
-      margin: 0.25rem 0 0;
-      color: var(--muted);
-      max-inline-size: 68ch;
-      font-size: 0.94rem;
-    }
-
-    .guarantee-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.35rem 0.65rem;
-      border-radius: 999px;
-      border: 1px solid var(--accent);
-      background-color: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.625rem;
-    }
-
-    .btn-link,
-    button {
+    button,
+    input,
+    select {
       font: inherit;
       color: inherit;
     }
 
-    .btn-link {
+    code,
+    pre,
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Layout frame: Swiss architectural grid with crisp hairlines, zero card soup */
+    .masthead {
+      border-bottom: 1px solid var(--line);
+      background-color: var(--surface);
+    }
+
+    .masthead-inner,
+    .ticker-inner,
+    .main-shell {
+      max-inline-size: 88rem;
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 2.5vw, 2rem);
+    }
+
+    .masthead-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding-block: 0.875rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem 0.85rem;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.125rem, 0.95rem + 0.6vw, 1.375rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-family: var(--font-mono);
+      text-wrap: balance;
+    }
+
+    .brand-tag {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .meta-stamp {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding-inline-end: 0.4rem;
+    }
+
+    .action-btn,
+    .action-link {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.45rem 0.75rem;
-      min-block-size: 2.25rem;
-      border: 1px solid var(--border);
-      border-radius: 0.375rem;
-      background-color: var(--surface-alt);
+      min-block-size: 2rem;
+      padding: 0.3rem 0.65rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: transparent;
       text-decoration: none;
-      font-size: 0.875rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .btn-link:hover {
-      border-color: var(--accent);
+    .action-btn:hover,
+    .action-link:hover {
+      background-color: var(--surface-2);
+      border-color: var(--ink);
     }
 
-    .countdown-grid {
+    /* Slim Cutoff Ticker */
+    .ticker {
+      border-bottom: 1px solid var(--line);
+      background-color: var(--bg);
+    }
+
+    .ticker-inner {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .deadline-card {
-      background-color: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 0.4rem;
-      padding: 0.75rem 0.875rem;
-      display: grid;
-      gap: 0.3rem;
+    .tick {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+      padding-block: 0.55rem;
+      padding-inline: 0.85rem;
+      border-inline-end: 1px solid var(--line);
     }
 
-    .deadline-date {
+    .tick:first-child {
+      padding-inline-start: 0;
+    }
+
+    .tick:last-child {
+      border-inline-end: 0;
+      padding-inline-end: 0;
+    }
+
+    .tick-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    .tick-date {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .deadline-title {
-      font-weight: 600;
-      font-size: 0.94rem;
-    }
-
-    .deadline-delta {
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
+      font-size: 0.74rem;
       font-weight: 700;
+      color: var(--muted);
     }
 
-    .clock-note {
-      margin: 0.5rem 0 0;
-      font-size: 0.82rem;
-      color: var(--muted);
+    .tick-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .tick-delta {
       font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warn);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 960px) {
+      .ticker-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .tick {
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--line);
+        padding-inline: 0;
+      }
+
+      .tick:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    /* Main Workspace */
+    .main-shell {
+      padding-block: 1.5rem 3rem;
+      display: grid;
+      gap: 1.75rem;
     }
 
     .empty-banner {
-      border: 2px solid var(--warn-bd);
-      background-color: var(--warn-bg);
-      color: var(--text);
+      border: 1px solid var(--warn);
+      border-inline-start-width: 4px;
+      background-color: var(--surface);
+      padding: 1.25rem;
       display: grid;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
     .empty-banner h2 {
       margin: 0;
-      color: var(--warn-fg);
+      font-size: 1.05rem;
+      color: var(--warn);
     }
 
     .cmd-list {
       margin: 0;
       padding-inline-start: 1.25rem;
       display: grid;
-      gap: 0.5rem;
-    }
-
-    code,
-    pre {
-      font-family: var(--font-mono);
-      font-size: 0.86rem;
+      gap: 0.45rem;
     }
 
     .cmd-code {
       display: inline-block;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.35rem;
-      padding: 0.3rem 0.55rem;
+      padding: 0.25rem 0.5rem;
+      background-color: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      font-size: 0.82rem;
       overflow-wrap: anywhere;
     }
 
-    .provenance-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-      gap: 0.65rem 1rem;
-    }
-
-    .meta-item {
-      display: grid;
-      gap: 0.15rem;
-      min-inline-size: 0;
-    }
-
-    .meta-label {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .meta-value {
-      font-family: var(--font-mono);
-      font-size: 0.84rem;
-      overflow-wrap: anywhere;
-    }
-
-    .view-bar {
+    /* Layer Toggle Bar */
+    .scope-bar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.85rem 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      margin: 0 0 0.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    .scope-desc {
+      margin: 0.25rem 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-inline-size: 66ch;
+      text-wrap: pretty;
     }
 
     .segmented {
       display: inline-flex;
-      flex-wrap: wrap;
-      gap: 0.375rem;
-      background-color: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 0.45rem;
-      padding: 0.25rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background-color: var(--surface);
+      padding: 2px;
+      gap: 2px;
     }
 
     .seg-btn {
-      border: 1px solid transparent;
+      border: 0;
       background: transparent;
-      border-radius: 0.35rem;
-      padding: 0.45rem 0.8rem;
-      min-block-size: 2.25rem;
-      font-size: 0.875rem;
+      border-radius: 2px;
+      padding: 0.42rem 0.85rem;
+      min-block-size: 2.15rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      color: var(--muted);
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
     }
 
     .seg-btn[aria-pressed="true"] {
-      background-color: var(--accent);
-      color: var(--accent-ink);
+      background-color: var(--ink);
+      color: var(--surface);
     }
 
-    .scope-note {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .summary-groups {
+    /* Asymmetric Signal Board */
+    .telemetry-grid {
       display: grid;
-      gap: 0.875rem;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+      gap: 1.5rem;
+      align-items: stretch;
     }
 
-    .kpi-group-title {
-      margin: 0 0 0.45rem;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
+    @media (max-width: 1020px) {
+      .telemetry-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .kpi-grid {
+    .signal-panel,
+    .chart-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+
+    .stat-matrix {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
-      gap: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      block-size: 100%;
     }
 
-    .kpi-tile {
-      background-color: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 0.4rem;
-      padding: 0.6rem 0.7rem;
-      display: grid;
-      gap: 0.15rem;
+    @media (max-width: 560px) {
+      .stat-matrix {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .kpi-num {
-      font-family: var(--font-mono);
-      font-size: 1.25rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .kpi-name {
-      font-size: 0.78rem;
-      color: var(--muted);
-      overflow-wrap: anywhere;
-    }
-
-    .filters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-      gap: 0.75rem;
-      align-items: end;
-    }
-
-    .field {
-      display: grid;
-      gap: 0.25rem;
+    .stat-cell {
+      padding: 1.05rem 1.15rem;
+      border-bottom: 1px solid var(--line);
+      border-inline-end: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.4rem;
       min-inline-size: 0;
     }
 
-    .field label {
-      font-size: 0.8rem;
+    .stat-cell:nth-child(2n) {
+      border-inline-end: 0;
+    }
+
+    .stat-cell:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 560px) {
+      .stat-cell {
+        border-inline-end: 0;
+      }
+
+      .stat-cell:nth-last-child(2) {
+        border-bottom: 1px solid var(--line);
+      }
+    }
+
+    .stat-k {
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--muted);
     }
 
-    .field select,
-    .field input {
-      inline-size: 100%;
-      min-block-size: 2.35rem;
-      padding: 0.4rem 0.55rem;
-      border: 1px solid var(--border);
-      border-radius: 0.375rem;
-      background-color: var(--surface);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.875rem;
+    .stat-num-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
-    .filter-actions {
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: clamp(1.65rem, 1.35rem + 1vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .stat-num.tone-pq { color: var(--pq); }
+    .stat-num.tone-edge { color: var(--edge); }
+    .stat-num.tone-warn { color: var(--warn); }
+    .stat-num.tone-bad { color: var(--bad); }
+
+    .stat-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-foot {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    /* Cohort Comparison Chart Panel */
+    .chart-panel {
+      padding: 1.05rem 1.2rem;
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    .chart-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 0.65rem;
-      margin-block-start: 0.75rem;
+      gap: 0.5rem 1rem;
     }
 
-    .btn-secondary {
-      min-block-size: 2.25rem;
-      padding: 0.4rem 0.8rem;
-      border: 1px solid var(--border);
-      border-radius: 0.375rem;
-      background-color: var(--surface-alt);
-      font-size: 0.85rem;
-      font-weight: 600;
+    .chart-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      display: inline-block;
+      inline-size: 0.65rem;
+      block-size: 0.65rem;
+      border-radius: 1px;
+    }
+
+    .cohort-bars {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .cohort-row {
+      display: grid;
+      grid-template-columns: minmax(9.5rem, 11.5rem) minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.32rem 0.45rem;
+      margin-inline: -0.45rem;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: transparent;
+      text-align: start;
       cursor: pointer;
     }
 
-    .btn-secondary:hover {
-      border-color: var(--accent);
+    .cohort-row:hover {
+      background-color: var(--surface-2);
+      border-color: var(--line);
     }
 
+    .cohort-row[aria-pressed="true"] {
+      background-color: var(--surface-2);
+      border-color: var(--edge);
+    }
+
+    @media (max-width: 560px) {
+      .cohort-row {
+        grid-template-columns: 1fr;
+        gap: 0.3rem;
+      }
+    }
+
+    .cohort-meta {
+      display: grid;
+      gap: 0.05rem;
+    }
+
+    .cohort-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .cohort-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .dual-track {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .track-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 6.4rem;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .track-rail {
+      block-size: 0.48rem;
+      background-color: var(--surface-2);
+      border-radius: 1px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .track-fill {
+      block-size: 100%;
+      border-radius: 1px;
+      transition: inline-size 180ms ease;
+    }
+
+    .fill-overall { background-color: var(--edge); }
+    .fill-origin { background-color: var(--pq); }
+
+    .track-val {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    .track-val strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Stacked Protocol Distribution Bar */
+    .mix-section {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .mix-bar {
+      display: flex;
+      block-size: 0.7rem;
+      border-radius: 2px;
+      overflow: hidden;
+      gap: 2px;
+      background-color: var(--surface-2);
+    }
+
+    .mix-seg {
+      block-size: 100%;
+      min-inline-size: 0;
+    }
+
+    .mix-pq { background-color: var(--pq); }
+    .mix-c13 { background-color: var(--edge); }
+    .mix-c12 { background-color: var(--warn); }
+    .mix-down { background-color: var(--bad); }
+
+    .mix-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.15rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .mix-legend strong {
+      color: var(--ink);
+      font-family: var(--font-mono);
+    }
+
+    /* Risk Spotlight Strip */
+    .spotlight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 920px) {
+      .spotlight-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spot-block {
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-inline-start-width: 3px;
+      border-radius: 3px;
+      padding: 0.85rem 0.95rem;
+      display: grid;
+      gap: 0.5rem;
+      align-content: start;
+    }
+
+    .spot-bad { border-inline-start-color: var(--bad); }
+    .spot-warn { border-inline-start-color: var(--warn); }
+    .spot-edge { border-inline-start-color: var(--edge); }
+
+    .spot-title {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .spot-sub {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .host-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .host-chip {
+      border: 1px solid var(--line-strong);
+      background-color: var(--surface-2);
+      border-radius: 2px;
+      padding: 0.2rem 0.48rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .host-chip:hover {
+      border-color: var(--edge);
+      color: var(--edge);
+    }
+
+    /* Audit Matrix Section */
+    .matrix-section {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      min-block-size: 1.9rem;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .preset-chip[aria-pressed="true"] {
+      background-color: var(--edge-bg);
+      border-color: var(--edge);
+      color: var(--edge);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .controls-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      flex: 1 1 36rem;
+    }
+
+    .ctrl-input,
+    .ctrl-select {
+      min-block-size: 2.2rem;
+      padding: 0.32rem 0.55rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background-color: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+    }
+
+    .ctrl-input {
+      flex: 1 1 14rem;
+      min-inline-size: 11rem;
+    }
+
+    .ctrl-select {
+      flex: 0 1 auto;
+    }
+
+    .row-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Hairline Audit Table (fits desktop cleanly without 16-column bloat) */
     .table-wrapper {
       overflow: auto;
       max-inline-size: 100%;
-      max-block-size: min(72dvh, 720px);
-      border: 1px solid var(--border);
-      border-radius: 0.45rem;
+      max-block-size: min(72dvh, 760px);
+      border: 1px solid var(--line);
+      border-radius: 3px;
       background-color: var(--surface);
+      container-type: inline-size;
       scrollbar-gutter: stable;
     }
 
@@ -513,46 +839,41 @@
       border-collapse: separate;
       border-spacing: 0;
       inline-size: 100%;
-      min-inline-size: 76rem;
       font-size: 0.82rem;
     }
 
     caption {
       text-align: start;
-      padding: 0.65rem 0.8rem;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      font-size: 0.78rem;
+      color: var(--muted);
       background-color: var(--surface);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
     }
 
     thead {
       position: sticky;
       inset-block-start: 0;
       z-index: 2;
-      background-color: var(--surface-alt);
+      background-color: var(--surface-2);
     }
 
     th,
     td {
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      padding: 0.48rem 0.6rem;
+      border-bottom: 1px solid var(--line);
+      padding: 0.55rem 0.75rem;
       text-align: start;
       vertical-align: middle;
-      white-space: nowrap;
-    }
-
-    th:last-child,
-    td:last-child {
-      border-right: 0;
     }
 
     thead th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
       font-weight: 700;
-      font-size: 0.78rem;
-      background-color: var(--surface-alt);
+      white-space: nowrap;
+      border-bottom: 1px solid var(--line-strong);
     }
 
     thead th:has(> button) {
@@ -563,76 +884,48 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.35rem;
+      gap: 0.4rem;
       inline-size: 100%;
-      min-block-size: 2.35rem;
-      padding: 0.45rem 0.6rem;
+      min-block-size: 2.3rem;
+      padding: 0.45rem 0.75rem;
       border: 0;
       background: transparent;
       text-align: start;
       font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
       font-weight: 700;
       cursor: pointer;
     }
 
     thead th button:hover {
-      background-color: var(--surface);
+      color: var(--ink);
     }
 
     .sort-indicator {
-      display: inline-block;
-      min-inline-size: 0.9rem;
-      text-align: center;
       color: var(--muted);
+      font-size: 0.75rem;
     }
 
     .sort-indicator::after {
       content: "↕";
     }
 
-    th[aria-sort="ascending"] .sort-indicator {
-      color: var(--accent);
-    }
-
-    th[aria-sort="ascending"] .sort-indicator::after {
-      content: "↑";
-    }
-
+    th[aria-sort="ascending"] .sort-indicator,
     th[aria-sort="descending"] .sort-indicator {
-      color: var(--accent);
+      color: var(--edge);
     }
 
-    th[aria-sort="descending"] .sort-indicator::after {
-      content: "↓";
-    }
-
-    thead th:first-child {
-      position: sticky;
-      inset-inline-start: 0;
-      z-index: 3;
-      background-color: var(--surface-alt);
-    }
+    th[aria-sort="ascending"] .sort-indicator::after { content: "↑"; }
+    th[aria-sort="descending"] .sort-indicator::after { content: "↓"; }
 
     tbody th {
-      position: sticky;
-      inset-inline-start: 0;
-      z-index: 1;
-      background-color: var(--surface);
-      font-family: var(--font-mono);
       font-weight: 600;
-    }
-
-    tbody tr:nth-child(even) td {
-      background-color: var(--surface);
-    }
-
-    tbody tr:nth-child(even) th {
-      background-color: var(--surface);
     }
 
     tbody tr:hover th,
     tbody tr:hover td {
-      background-color: var(--surface-alt);
+      background-color: var(--surface-2);
     }
 
     tbody tr {
@@ -647,311 +940,677 @@
       }
     }
 
-    .badge {
+    .host-cell {
+      display: grid;
+      gap: 0.12rem;
+    }
+
+    .host-btn {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: start;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: var(--line-strong);
+      text-underline-offset: 3px;
+    }
+
+    .host-btn:hover {
+      color: var(--edge);
+      text-decoration-color: var(--edge);
+    }
+
+    .host-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .tag {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
-      padding: 0.16rem 0.48rem;
-      border-radius: 0.3rem;
-      border: 1px solid var(--neutral-bd);
-      background-color: var(--neutral-bg);
-      color: var(--neutral-fg);
+      gap: 0.25rem;
+      padding: 0.14rem 0.42rem;
+      border-radius: 2px;
+      border: 1px solid var(--line-strong);
+      background-color: var(--surface-2);
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
-    .badge-ok {
-      border-color: var(--ok-bd);
-      background-color: var(--ok-bg);
-      color: var(--ok-fg);
+    .tag-pq {
+      border-color: var(--pq);
+      background-color: var(--pq-bg);
+      color: var(--pq);
     }
 
-    .badge-warn {
-      border-color: var(--warn-bd);
+    .tag-edge {
+      border-color: var(--edge);
+      background-color: var(--edge-bg);
+      color: var(--edge);
+    }
+
+    .tag-warn {
+      border-color: var(--warn);
       background-color: var(--warn-bg);
-      color: var(--warn-fg);
+      color: var(--warn);
     }
 
-    .badge-bad {
-      border-color: var(--bad-bd);
+    .tag-bad {
+      border-color: var(--bad);
       background-color: var(--bad-bg);
-      color: var(--bad-fg);
+      color: var(--bad);
     }
 
-    .mono {
+    .sub-detail {
       font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.18rem;
+      white-space: nowrap;
     }
 
-    .muted {
+    /* 5-Store Compact Matrix Strip (W C E F A) */
+    .store-strip {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .store-pip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 1.3rem;
+      block-size: 1.3rem;
+      border-radius: 2px;
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .pip-ok {
+      border-color: var(--pq);
+      background-color: var(--pq-bg);
+      color: var(--pq);
+    }
+
+    .pip-cross {
+      border-color: var(--warn);
+      background-color: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .pip-bad {
+      border-color: var(--bad);
+      background-color: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .pip-na {
+      border-color: var(--line);
+      background-color: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .inspect-btn {
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      border-radius: 2px;
+      padding: 0.25rem 0.55rem;
+      min-block-size: 1.85rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .inspect-btn:hover {
+      border-color: var(--edge);
+      color: var(--edge);
+    }
+
+    .empty-filter-row td {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+    }
+
+    @container (width < 740px) {
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid var(--line-strong);
+        padding: 0.65rem 0.75rem;
+      }
+
+      tbody th,
+      tbody td {
+        border: 0;
+        padding: 0.28rem 0;
+      }
+
+      tbody td::before {
+        display: inline-block;
+        min-inline-size: 7.5rem;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      td:nth-child(2)::before { content: "Key Exchange"; }
+      td:nth-child(3)::before { content: "Downgrade"; }
+      td:nth-child(4)::before { content: "2027 P-256"; }
+      td:nth-child(5)::before { content: "SC-081v3 / CCA"; }
+      td:nth-child(6)::before { content: "Termination"; }
+      td:nth-child(7)::before { content: "Inspect"; }
+    }
+
+    /* Footer Provenance Disclosure */
+    .disclosure {
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background-color: var(--surface);
+      padding: 0.75rem 1rem;
+    }
+
+    .disclosure summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      list-style-position: inside;
+    }
+
+    .disclosure[open] summary {
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+    }
+
+    .prov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 0.75rem 1.25rem;
+    }
+
+    .prov-k {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .prov-v {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      overflow-wrap: anywhere;
+    }
+
+    /* Native Modal <dialog> Forensic Inspector */
+    dialog {
+      inline-size: min(64rem, calc(100vw - 2rem));
+      max-block-size: calc(100dvh - 2rem);
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background-color: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background-color: rgba(5, 7, 11, 0.72);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dlg-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      inset-block-start: 0;
+      background-color: var(--surface);
+      z-index: 2;
+    }
+
+    .dlg-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .dlg-sub {
+      margin: 0.25rem 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dlg-body {
+      padding: 1.15rem 1.25rem 1.5rem;
+      display: grid;
+      gap: 1.35rem;
+    }
+
+    .dlg-sec-title {
+      margin: 0 0 0.55rem;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .dlg-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 0.65rem 1rem;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background-color: var(--surface-2);
+    }
+
+    .mini-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+    }
+
+    .mini-table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      padding: 0.42rem 0.6rem;
+      border-bottom: 1px solid var(--line);
+      text-align: start;
+      white-space: nowrap;
+    }
+
+    .mini-table th {
+      background-color: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+
+    .mini-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .notes-list {
+      margin: 0;
+      padding-inline-start: 1.1rem;
+      display: grid;
+      gap: 0.35rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
     @media (forced-colors: active) {
-      .card,
-      .deadline-card,
-      .kpi-tile,
-      .badge,
-      .btn-link,
-      .btn-secondary,
-      .seg-btn[aria-pressed="true"],
+      .signal-panel,
+      .chart-panel,
+      .spot-block,
       .table-wrapper,
-      .empty-banner {
+      .disclosure,
+      dialog,
+      .tag,
+      .store-pip,
+      .action-btn,
+      .action-link,
+      .seg-btn[aria-pressed="true"],
+      .preset-chip[aria-pressed="true"] {
         border: 1px solid CanvasText;
-      }
-
-      .seg-btn[aria-pressed="true"] {
-        outline: 2px solid Highlight;
       }
     }
   </style>
 </head>
 <body>
-  <main class="shell">
-    <header class="card hero">
-      <div class="hero-top">
-        <div>
-          <h1>pqc-pki-obs Observatory</h1>
-          <p class="subtitle">
-            Reproducible wire-level measurement of TLS post-quantum hybrid key exchange,
-            legacy downgrade exposure, CDN edge termination masking, 2027 P-256 CA distrust paths, and SC-081v3 lifecycle tiers.
-          </p>
-        </div>
-        <div class="header-actions">
-          <span class="guarantee-pill">Auditability Guarantee: Categorical enums only — no synthetic 0-100 or A-F scores</span>
-          <a class="btn-link" href="./data/latest.json">Inspect latest.json</a>
-          <a class="btn-link" href="./data/cbom.json" download="cbom.json">Download / Inspect cbom.json</a>
-        </div>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <h1 class="brand-title">pqc-pki-obs</h1>
+        <span class="brand-tag">Post-Quantum TLS, CDN Masking &amp; 2027 WebPKI Transition Observatory</span>
       </div>
-    </header>
+      <div class="masthead-meta">
+        <span class="meta-stamp" id="masthead-stamp">Loading snapshot metadata…</span>
+        <button type="button" class="action-btn" id="theme-toggle" aria-label="Switch color theme">Theme: Auto</button>
+        <button type="button" class="action-btn" command="show-modal" commandfor="method-dialog">Methodology</button>
+        <a class="action-link" href="./data/latest.json">latest.json</a>
+        <a class="action-link" href="./data/cbom.json" download="cbom.json">cbom.json</a>
+        <a class="action-link" href="https://github.com/pushkarreddyy/pqc-pki-obs" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
 
-    <section class="card" aria-labelledby="countdown-heading">
-      <h2 id="countdown-heading">2027 P-256 CA Distrust &amp; SC-081v3 Cutoff Deadlines (UTC)</h2>
-      <div class="countdown-grid" id="countdown-grid"></div>
-      <p class="clock-note" id="clock-note">UTC reference clock initializing…</p>
-    </section>
+  <section class="ticker" aria-label="2027 P-256 and SC-081v3 Cutoff Deadlines (UTC)">
+    <div class="ticker-inner" id="countdown-grid">
+      <div class="tick"><span class="tick-date">UTC clock initializing…</span></div>
+    </div>
+  </section>
 
-    <section id="empty-state" class="card empty-banner" hidden aria-live="polite">
+  <main class="main-shell">
+    <section id="empty-state" class="empty-banner" hidden aria-live="polite">
       <h2>No scan dataset found at ./data/latest.json</h2>
-      <p id="empty-reason" class="subtitle"></p>
-      <p>Generate a real CCADB/CDN reference bundle and run a scan before viewing observatory metrics:</p>
+      <p id="empty-reason" class="scope-desc"></p>
+      <p class="scope-desc">Generate a verified CCADB/CDN reference bundle and scan output before opening the dashboard:</p>
       <ol class="cmd-list">
         <li><code class="cmd-code">go run . sync-ccadb --out data/ccadb-bundle.json --cdn-out data/cdn-cidrs.json</code></li>
         <li><code class="cmd-code">go run . scan --targets targets.csv</code></li>
       </ol>
-      <p class="muted">
-        Zero synthetic or placeholder host records are rendered when <code>./data/latest.json</code> is absent.
-      </p>
+      <p class="scope-desc">Zero synthetic or placeholder host records are rendered when <code>./data/latest.json</code> is absent.</p>
     </section>
 
     <div id="dashboard-content" hidden>
-      <section class="card" aria-labelledby="provenance-heading">
-        <h2 id="provenance-heading">Snapshot Provenance &amp; Configuration</h2>
-        <div class="provenance-grid" id="provenance-grid"></div>
-      </section>
-
-      <section class="card" aria-labelledby="summary-heading">
-        <div class="view-bar">
+      <section aria-labelledby="scope-heading">
+        <div class="scope-bar">
           <div>
-            <h2 id="summary-heading">Posture Summary</h2>
-            <p class="scope-note" id="summary-scope-note"></p>
+            <p class="eyebrow">01 · Edge CDN Masking vs. True Origin Readiness</p>
+            <h2 class="section-title" id="scope-heading">Empirical Measurement Summary</h2>
+            <p class="scope-desc" id="summary-scope-note"></p>
           </div>
-          <div class="segmented" role="group" aria-label="Termination layer summary view">
-            <button type="button" class="seg-btn" id="view-overall" aria-pressed="true">
-              Overall (Edge + Origin)
-            </button>
-            <button type="button" class="seg-btn" id="view-non-cdn" aria-pressed="false">
-              Non-CDN Origin-Terminated Only
-            </button>
+          <div class="segmented" role="group" aria-label="Termination layer view">
+            <button type="button" class="seg-btn" id="view-overall" aria-pressed="true">All Endpoints</button>
+            <button type="button" class="seg-btn" id="view-non-cdn" aria-pressed="false">Non-CDN Origin Only</button>
           </div>
         </div>
-        <div class="summary-groups" id="summary-groups"></div>
       </section>
 
-      <section class="card" aria-labelledby="filters-heading">
-        <h2 id="filters-heading">Audit Filters &amp; Target Matrix</h2>
-        <div class="filters-grid">
-          <div class="field">
-            <label for="filter-cohort">Cohort</label>
-            <select id="filter-cohort">
+      <section class="telemetry-grid" aria-label="Key Metrics and Cohort Breakdown">
+        <div class="signal-panel">
+          <div class="stat-matrix" id="stat-matrix"></div>
+        </div>
+
+        <div class="chart-panel">
+          <div class="chart-head">
+            <h3 class="chart-title">Cohort PQC Adoption: Overall vs. Non-CDN Origin</h3>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch fill-overall"></span>All reachable</span>
+              <span class="legend-item"><span class="swatch fill-origin"></span>Non-CDN origin only</span>
+            </div>
+          </div>
+          <div class="cohort-bars" id="cohort-bars"></div>
+          <div class="mix-section">
+            <div class="chart-head">
+              <h3 class="chart-title" id="mix-title">Protocol &amp; Key Exchange Distribution</h3>
+              <span class="stat-sub" id="mix-total"></span>
+            </div>
+            <div class="mix-bar" id="mix-bar" role="img" aria-label="Protocol and key exchange mix"></div>
+            <div class="mix-legend" id="mix-legend"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="spotlight-grid" id="spotlight-grid" aria-label="Critical Findings Watchlist"></section>
+
+      <section class="matrix-section" aria-labelledby="matrix-heading">
+        <div>
+          <p class="eyebrow">02 · Audited Endpoint Matrix</p>
+          <h2 class="section-title" id="matrix-heading">Per-Host Wire Telemetry &amp; 2027 Compliance</h2>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick audit presets" id="preset-row">
+          <button type="button" class="preset-chip" data-preset="all" aria-pressed="true">All Targets</button>
+          <button type="button" class="preset-chip" data-preset="pqc_pq" aria-pressed="false">PQC Hybrid</button>
+          <button type="button" class="preset-chip" data-preset="origin_gap" aria-pressed="false">Non-CDN Origin Gap</button>
+          <button type="button" class="preset-chip" data-preset="p256_blocked" aria-pressed="false">2027 P-256 Blocked</button>
+          <button type="button" class="preset-chip" data-preset="tls12_only" aria-pressed="false">TLS 1.2 Only</button>
+          <button type="button" class="preset-chip" data-preset="cca_fail" aria-pressed="false">CCA §3.4 Fail</button>
+          <button type="button" class="preset-chip" data-preset="anomalies" aria-pressed="false">Retries &amp; Anomalies</button>
+        </div>
+
+        <div class="controls-bar">
+          <div class="controls-inputs">
+            <label for="filter-search" class="visually-hidden">Search domain</label>
+            <input id="filter-search" class="ctrl-input" type="search" placeholder="Filter by domain or provider (e.g. bank.in, akamai, safescrypt)…" autocomplete="off">
+            <label for="filter-cohort" class="visually-hidden">Cohort</label>
+            <select id="filter-cohort" class="ctrl-select">
               <option value="">All cohorts</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="filter-pqc">PQC Status</label>
-            <select id="filter-pqc">
-              <option value="">All PQC statuses</option>
-              <option value="PQC_HYBRID_PREFERRED">PQC_HYBRID_PREFERRED</option>
-              <option value="PQC_SUPPORTED_NOT_PREFERRED">PQC_SUPPORTED_NOT_PREFERRED</option>
-              <option value="CLASSICAL_TLS13_ONLY">CLASSICAL_TLS13_ONLY</option>
-              <option value="CLASSICAL_TLS12_ONLY">CLASSICAL_TLS12_ONLY</option>
-              <option value="PQC_MIDDLEBOX_OR_MTU_DROP">PQC_MIDDLEBOX_OR_MTU_DROP</option>
-              <option value="UNREACHABLE_CONTROL_FAILED">UNREACHABLE_CONTROL_FAILED</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filter-p256">P-256 Status</label>
-            <select id="filter-p256">
-              <option value="">All P-256 statuses</option>
-              <option value="BLOCKED_P256_CA">BLOCKED_P256_CA (any store)</option>
-              <option value="ALL_STORES_BLOCKED">ALL_STORES_BLOCKED_P256_CA</option>
-              <option value="CROSS_SIGN_SURVIVES_MIXED_PATHS">CROSS_SIGN_SURVIVES_MIXED_PATHS</option>
-              <option value="CLEAN_NON_P256_CA">CLEAN_NON_P256_CA</option>
-              <option value="UNTRUSTED_OR_PRIVATE_PKI">UNTRUSTED_OR_PRIVATE_PKI</option>
-              <option value="APPLE_JAN15_VIOLATION">APPLE_JAN15_SIGNING_VIOLATION</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="filter-termination">Termination Layer</label>
-            <select id="filter-termination">
+            <label for="filter-termination" class="visually-hidden">Termination layer</label>
+            <select id="filter-termination" class="ctrl-select">
               <option value="">All termination layers</option>
               <option value="EDGE_CDN_TERMINATED">EDGE_CDN_TERMINATED</option>
               <option value="CLOUD_IAAS_OR_LB">CLOUD_IAAS_OR_LB</option>
               <option value="ORIGIN_OR_SELF_HOSTED">ORIGIN_OR_SELF_HOSTED</option>
             </select>
+            <button type="button" class="action-btn" id="reset-filters">Reset</button>
           </div>
-          <div class="field">
-            <label for="filter-search">Search Domain</label>
-            <input id="filter-search" type="search" placeholder="e.g. cloudflareresearch.com" autocomplete="off">
-          </div>
-        </div>
-        <div class="filter-actions">
-          <p class="scope-note" id="row-count-note">0 targets shown</p>
-          <button type="button" class="btn-secondary" id="reset-filters">Reset Filters</button>
+          <p class="row-count" id="row-count-note">0 targets shown</p>
         </div>
 
         <p id="table-status" role="status" class="visually-hidden"></p>
         <div tabindex="0" role="region" aria-labelledby="audit-table-caption" class="table-wrapper">
           <table id="audit-table">
             <caption id="audit-table-caption">
-              Endpoint PQC Key Exchange, 2027 P-256 Trust Store Verdicts, SC-081v3, and CDN Termination Audit
+              Click any domain or Inspect button for full Probes A–D byte trace, CCADB cross-sign chains, SC-081v3 seconds, and CDN signals. Stores: W=Windows (Feb 23), C=Chrome, E=Edge, F=Firefox, A=Apple (Mar 15).
             </caption>
             <thead>
               <tr>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>host</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>cohort</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>retry_confirmed</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>probe.pqc_kex_status</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>probe.negotiated_group_name</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>probe.downgrade_surface</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.windows_2027_02_23</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.chrome_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.edge_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.firefox_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.apple_2027_03_15</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.apple_jan15_signing_violation</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.sc081_compliance</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>pki.cca_sec34_tls13_status</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>cdn.termination_layer</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
-                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>cdn.attributed_provider</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>Endpoint</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>Key Exchange</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>Downgrade</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>2027 P-256 (W·C·E·F·A)</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="number"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>Validity / Policy</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col" data-type="text"><button type="button" commandfor="audit-table" command="--sort" aria-description="Sortable"><span>Termination</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+                <th scope="col">Forensic</th>
               </tr>
             </thead>
             <tbody id="audit-tbody"></tbody>
           </table>
         </div>
       </section>
+
+      <details class="disclosure">
+        <summary>Snapshot Provenance, Pinned Bundle Digests &amp; Scan Configuration</summary>
+        <div class="prov-grid" id="provenance-grid"></div>
+      </details>
     </div>
   </main>
+
+  <dialog id="host-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dlg-header">
+      <div>
+        <h1 class="dlg-title" id="dialog-title">Endpoint Forensic Inspector</h1>
+        <p class="dlg-sub" id="dialog-sub"></p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="action-btn" autofocus>Close</button>
+      </form>
+    </div>
+    <div class="dlg-body" id="dialog-body"></div>
+  </dialog>
+
+  <dialog id="method-dialog" closedby="any" aria-labelledby="method-title">
+    <div class="dlg-header">
+      <div>
+        <h1 class="dlg-title" id="method-title">Deterministic Audit Methodology</h1>
+        <p class="dlg-sub">Zero opaque scores · Single-IP pinned Probes A–D · Offline CCADB V5 multi-path verification</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="action-btn" autofocus>Close</button>
+      </form>
+    </div>
+    <div class="dlg-body">
+      <div>
+        <h2 class="dlg-sec-title">Causal 4-Probe Isolation (Same Pinned IPv4)</h2>
+        <div class="mini-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr><th>Probe</th><th>Curve Preferences</th><th>Isolates</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">Probe A</td><td class="mono">X25519, P-256, P-384 (no PQ)</td><td>Single-packet baseline reachability &amp; peer certificate capture</td></tr>
+              <tr><td class="mono">Probe B</td><td class="mono">X25519MLKEM768, P256/P384-MLKEM, classical</td><td>Browser-default negotiation vs. multi-segment (&gt;1460B) MTU drop</td></tr>
+              <tr><td class="mono">Probe C</td><td class="mono">Strict ML-KEM groups only (TLS 1.3)</td><td>Server-preference "Hybrid Theater" downgrade vs. unsupported PQ</td></tr>
+              <tr><td class="mono">Probe D</td><td class="mono">TLS 1.2 classical fallback only</td><td>Residual non-PQC TLS 1.2 downgrade surface</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h2 class="dlg-sec-title">Trust Stores, Ballot SC-081v3 &amp; Regulatory Scope</h2>
+        <ul class="notes-list">
+          <li><strong>2027 P-256 CA Distrust:</strong> Microsoft Windows removes P-256 <em>roots</em> on <strong>2027-02-23 UTC</strong>; Chrome, Edge, Firefox, and Apple reject <em>any</em> P-256 CA (root or intermediate) on <strong>2027-03-15 UTC</strong>; Apple bans new P-256 leaf issuance after <strong>2027-01-15 UTC</strong>. Multiple valid CCADB paths yield <code>CROSS_SIGN_SURVIVES_MIXED_PATHS</code> rather than hard failure.</li>
+          <li><strong>SC-081v3 Inclusive Seconds:</strong> Uses RFC 5280 exact inclusive validity <code>(notAfter - notBefore) + 1s</code> against issuance-date hard caps (<code>398d</code> / <code>200d</code> / <code>100d</code> / <code>47d</code>).</li>
+          <li><strong>India CCA §3.4 Scoping:</strong> Evaluates TLS 1.3 compliance strictly on endpoints in the <code>india_cca_licensed_cas</code> cohort; other cohorts emit <code>NOT_APPLICABLE</code>.</li>
+          <li><strong>Split Layer Reporting:</strong> 5-signal attribution separates Anycast CDN edge termination (<code>EDGE_CDN_TERMINATED</code>) from non-CDN origins so edge PQC masking does not inflate origin numbers.</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     (() => {
       "use strict";
 
       const DEADLINES = [
-        {
-          iso: "2027-01-15T00:00:00Z",
-          dateLabel: "2027-01-15 UTC",
-          title: "Apple P-256 subscriber signing ban"
-        },
-        {
-          iso: "2027-02-23T00:00:00Z",
-          dateLabel: "2027-02-23 UTC",
-          title: "Microsoft Windows P-256 root removal"
-        },
-        {
-          iso: "2027-03-15T00:00:00Z",
-          dateLabel: "2027-03-15 UTC",
-          title: "Chrome, Edge, Firefox, Apple all-CA P-256 cutoff & SC-081v3 100-day cap (notBefore >= 2027-03-15)"
-        }
+        { iso: "2027-01-15T00:00:00Z", dateLabel: "2027-01-15 UTC", title: "Apple P-256 subscriber ban" },
+        { iso: "2027-02-23T00:00:00Z", dateLabel: "2027-02-23 UTC", title: "Windows P-256 root removal" },
+        { iso: "2027-03-15T00:00:00Z", dateLabel: "2027-03-15 UTC", title: "4-Browser P-256 CA cutoff & 100d cap" }
       ];
 
-      const SUMMARY_GROUPS = [
-        {
-          title: "Reachability & Verification",
-          items: [
-            ["total", "Total"],
-            ["reachable", "Reachable"],
-            ["unreachable", "Unreachable"],
-            ["retry_confirmed_count", "Retry Confirmed"]
-          ]
-        },
-        {
-          title: "Post-Quantum Key Exchange & Downgrade",
-          items: [
-            ["pqc_hybrid_preferred", "PQC Hybrid Preferred"],
-            ["pqc_supported_not_preferred", "PQC Supported (Not Pref)"],
-            ["pqc_middlebox_or_mtu_drop", "PQC Middlebox / MTU Drop"],
-            ["classical_tls13_only", "Classical TLS 1.3 Only"],
-            ["classical_tls12_only", "Classical TLS 1.2 Only"],
-            ["tls12_fallback_accepted", "TLS 1.2 Fallback Accepted"]
-          ]
-        },
-        {
-          title: "2027 P-256 CA Distrust, SC-081v3 & India CCA §3.4",
-          items: [
-            ["windows_2027_02_23_blocked", "Windows 2027-02-23 Blocked"],
-            ["chrome_2027_03_15_blocked", "Chrome 2027-03-15 Blocked"],
-            ["edge_2027_03_15_blocked", "Edge 2027-03-15 Blocked"],
-            ["firefox_2027_03_15_blocked", "Firefox 2027-03-15 Blocked"],
-            ["apple_2027_03_15_blocked", "Apple 2027-03-15 Blocked"],
-            ["cross_sign_survives_any", "Cross-Sign Survives Any"],
-            ["apple_jan15_signing_violations", "Apple Jan 15 Violations"],
-            ["sc081_violations", "SC-081v3 Violations"],
-            ["cca_sec34_non_compliant", "CCA §3.4 Non-Compliant"]
-          ]
-        }
-      ];
+      const COHORT_LABELS = {
+        india_rbi_psb: "India RBI PSBs (.bank.in)",
+        india_rbi_private_sfb_pay: "India Private, SFB & Payments",
+        india_cca_licensed_cas: "India CCA Licensed CAs",
+        india_dpi_and_regulators: "India DPI & Regulators",
+        canada_osfi_and_gov: "Canada OSFI & Federal",
+        global_benchmark: "Global Benchmark"
+      };
+
+      const COHORT_SHORT = {
+        india_rbi_psb: "RBI PSB",
+        india_rbi_private_sfb_pay: "India Private/SFB",
+        india_cca_licensed_cas: "India CCA CA",
+        india_dpi_and_regulators: "India DPI/Reg",
+        canada_osfi_and_gov: "Canada OSFI/Gov",
+        global_benchmark: "Global"
+      };
+
+      const PRESETS = new Set(["all", "pqc_pq", "origin_gap", "p256_blocked", "tls12_only", "cca_fail", "anomalies"]);
 
       const state = {
         data: null,
         view: "overall",
+        preset: "all",
         records: [],
-        sortCol: -1,
-        sortDir: "ascending"
+        byHost: new Map(),
+        themeMode: "auto"
       };
 
       const el = {
+        themeToggle: document.getElementById("theme-toggle"),
+        mastheadStamp: document.getElementById("masthead-stamp"),
         countdownGrid: document.getElementById("countdown-grid"),
-        clockNote: document.getElementById("clock-note"),
         emptyState: document.getElementById("empty-state"),
         emptyReason: document.getElementById("empty-reason"),
         dashboardContent: document.getElementById("dashboard-content"),
-        provenanceGrid: document.getElementById("provenance-grid"),
-        summaryGroups: document.getElementById("summary-groups"),
         summaryScopeNote: document.getElementById("summary-scope-note"),
         viewOverall: document.getElementById("view-overall"),
         viewNonCdn: document.getElementById("view-non-cdn"),
+        statMatrix: document.getElementById("stat-matrix"),
+        cohortBars: document.getElementById("cohort-bars"),
+        mixTitle: document.getElementById("mix-title"),
+        mixTotal: document.getElementById("mix-total"),
+        mixBar: document.getElementById("mix-bar"),
+        mixLegend: document.getElementById("mix-legend"),
+        spotlightGrid: document.getElementById("spotlight-grid"),
+        presetRow: document.getElementById("preset-row"),
         filterCohort: document.getElementById("filter-cohort"),
-        filterPqc: document.getElementById("filter-pqc"),
-        filterP256: document.getElementById("filter-p256"),
         filterTermination: document.getElementById("filter-termination"),
         filterSearch: document.getElementById("filter-search"),
         resetFilters: document.getElementById("reset-filters"),
         rowCountNote: document.getElementById("row-count-note"),
         auditTable: document.getElementById("audit-table"),
         auditTbody: document.getElementById("audit-tbody"),
-        tableStatus: document.getElementById("table-status")
+        tableStatus: document.getElementById("table-status"),
+        provenanceGrid: document.getElementById("provenance-grid"),
+        hostDialog: document.getElementById("host-dialog"),
+        dialogTitle: document.getElementById("dialog-title"),
+        dialogSub: document.getElementById("dialog-sub"),
+        dialogBody: document.getElementById("dialog-body")
       };
 
       const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
       function asText(val, fallback = "—") {
-        if (val === null || val === undefined || val === "") {
-          return fallback;
-        }
-        return String(val);
+        return val === null || val === undefined || val === "" ? fallback : String(val);
       }
 
+      function pctStr(num, den) {
+        if (!den) return "0.0%";
+        return ((num / den) * 100).toFixed(1) + "%";
+      }
+
+      function cohortLabel(key) {
+        return Object.hasOwn(COHORT_LABELS, key) ? COHORT_LABELS[key] : key;
+      }
+
+      function cohortShort(key) {
+        return Object.hasOwn(COHORT_SHORT, key) ? COHORT_SHORT[key] : key;
+      }
+
+      /* Theme toggle: Auto -> Dark -> Light */
+      function applyTheme(mode) {
+        state.themeMode = mode;
+        const root = document.documentElement;
+        if (mode === "auto") {
+          root.removeAttribute("data-theme");
+          el.themeToggle.textContent = "Theme: Auto";
+        } else if (mode === "dark") {
+          root.setAttribute("data-theme", "dark");
+          el.themeToggle.textContent = "Theme: Dark";
+        } else {
+          root.setAttribute("data-theme", "light");
+          el.themeToggle.textContent = "Theme: Light";
+        }
+      }
+
+      el.themeToggle.addEventListener("click", () => {
+        const order = ["auto", "dark", "light"];
+        const next = order[(order.indexOf(state.themeMode) + 1) % order.length];
+        applyTheme(next);
+      });
+
+      /* UTC deadline diffs using Temporal.ZonedDateTime with safe Safari epoch fallback */
       function computeDiffParts(nowMs, targetIso) {
         if (typeof Temporal !== "undefined" && typeof Temporal.Instant === "function") {
           try {
@@ -960,311 +1619,578 @@
             const dur = nowZdt.until(targetZdt, { largestUnit: "day", smallestUnit: "minute" });
             const past = dur.sign <= 0;
             const abs = dur.abs();
-            return {
-              past,
-              days: abs.days,
-              hours: abs.hours,
-              minutes: abs.minutes
-            };
+            return { past, days: abs.days, hours: abs.hours, minutes: abs.minutes };
           } catch (_) {
-            // Fall back to deterministic epoch delta below.
+            // Fall through to deterministic epoch diff.
           }
         }
         const diffMs = Date.parse(targetIso) - nowMs;
         const past = diffMs <= 0;
         const absMin = Math.floor(Math.abs(diffMs) / 60000);
-        const days = Math.floor(absMin / 1440);
-        const hours = Math.floor((absMin % 1440) / 60);
-        const minutes = absMin % 60;
-        return { past, days, hours, minutes };
-      }
-
-      function formatCountdown(parts) {
-        const prefix = parts.past ? "ACTIVE / IN EFFECT (" : "";
-        const suffix = parts.past ? " elapsed)" : " remaining";
-        return `${prefix}${parts.days}d ${String(parts.hours).padStart(2, "0")}h ${String(parts.minutes).padStart(2, "0")}m${suffix}`;
+        return {
+          past,
+          days: Math.floor(absMin / 1440),
+          hours: Math.floor((absMin % 1440) / 60),
+          minutes: absMin % 60
+        };
       }
 
       function renderCountdowns() {
         const nowMs = Date.now();
-        const nowUtcStr = new Date(nowMs).toISOString().replace("T", " ").slice(0, 16) + " UTC";
         const frag = document.createDocumentFragment();
         for (const item of DEADLINES) {
-          const card = document.createElement("article");
-          card.className = "deadline-card";
+          const row = document.createElement("div");
+          row.className = "tick";
 
-          const dateEl = document.createElement("div");
-          dateEl.className = "deadline-date";
-          dateEl.textContent = item.dateLabel;
+          const head = document.createElement("div");
+          head.className = "tick-head";
+          const dt = document.createElement("span");
+          dt.className = "tick-date";
+          dt.textContent = item.dateLabel;
+          const lbl = document.createElement("span");
+          lbl.className = "tick-label";
+          lbl.textContent = item.title;
+          head.append(dt, lbl);
 
-          const titleEl = document.createElement("div");
-          titleEl.className = "deadline-title";
-          titleEl.textContent = item.title;
+          const p = computeDiffParts(nowMs, item.iso);
+          const delta = document.createElement("span");
+          delta.className = "tick-delta";
+          delta.textContent = p.past
+            ? `IN EFFECT (+${p.days}d ${String(p.hours).padStart(2, "0")}h)`
+            : `${p.days}d ${String(p.hours).padStart(2, "0")}h ${String(p.minutes).padStart(2, "0")}m`;
 
-          const parts = computeDiffParts(nowMs, item.iso);
-          const deltaEl = document.createElement("div");
-          deltaEl.className = "deadline-delta";
-          deltaEl.textContent = formatCountdown(parts);
-
-          card.append(dateEl, titleEl, deltaEl);
-          frag.append(card);
+          row.append(head, delta);
+          frag.append(row);
         }
         el.countdownGrid.replaceChildren(frag);
-        const gen = state.data && state.data.generated_utc ? ` | snapshot generated_utc: ${state.data.generated_utc}` : "";
-        el.clockNote.textContent = `Live UTC reference: ${nowUtcStr}${gen}`;
       }
 
-      function badgeTone(kind, val) {
-        if (val === "PQC_HYBRID_PREFERRED" || val === "TLS13_ENFORCED_NO_TLS12" || val === "CLEAN_NON_P256_CA" || val === "COMPLIANT_WITH_ISSUANCE_TIER" || val === "COMPLIANT_TLS13") {
-          return "badge-ok";
-        }
-        if (val === "PQC_SUPPORTED_NOT_PREFERRED" || val === "CROSS_SIGN_SURVIVES_MIXED_PATHS" || val === "EXCEEDS_SHOULD_BUFFER" || val === "TLS12_FALLBACK_ACCEPTED" || val === "CLASSICAL_TLS13_ONLY" || val === "EDGE_CDN_TERMINATED") {
-          return "badge-warn";
-        }
-        if (val === "PQC_MIDDLEBOX_OR_MTU_DROP" || val === "CLASSICAL_TLS12_ONLY" || val === "UNREACHABLE_CONTROL_FAILED" || val === "BLOCKED_P256_CA" || val === "VIOLATES_MUST_CAP" || val === "NON_COMPLIANT_NO_TLS13" || val === true || val === "true") {
-          return "badge-bad";
-        }
-        return "";
-      }
+      /* Compute view-aware stats & cohort breakdowns strictly from real data */
+      function renderSignalBoard() {
+        const data = state.data;
+        const summary = data.summary || {};
+        const overall = summary.overall || {};
+        const origin = summary.non_cdn_origin || {};
+        const isOrigin = state.view === "non_cdn_origin";
+        const active = isOrigin ? origin : overall;
 
-      function createBadge(kind, value) {
-        const span = document.createElement("span");
-        if (value === null || value === undefined || value === "") {
-          span.className = "badge";
-          span.textContent = "—";
-          return span;
-        }
-        const text = typeof value === "boolean" ? String(value) : asText(value);
-        const tone = badgeTone(kind, value);
-        span.className = tone ? `badge ${tone}` : "badge";
-        let mark = "";
-        if (tone === "badge-ok") {
-          mark = "✓ ";
-        } else if (tone === "badge-warn") {
-          mark = "! ";
-        } else if (tone === "badge-bad") {
-          mark = "✕ ";
-        }
-        span.textContent = mark + text;
-        return span;
-      }
+        el.summaryScopeNote.textContent = isOrigin
+          ? `Showing summary.non_cdn_origin (${active.total || 0} non-CDN hosts) — EDGE_CDN_TERMINATED excluded so edge PoPs cannot inflate origin numbers.`
+          : `Showing summary.overall (${overall.total || 0} total hosts across edge CDN, cloud LB, and origin) — side-by-side comparison shows edge masking gap.`;
 
-      function renderProvenance(data) {
-        const prov = data.provenance || {};
-        const cfgText = data.scan_config ? JSON.stringify(data.scan_config) : "—";
-        const entries = [
-          ["generated_utc", asText(data.generated_utc)],
-          ["tool_version", asText(data.tool_version)],
-          ["targets_total", asText(prov.targets_total)],
-          ["targets_excluded", asText(prov.targets_excluded)],
-          ["targets_scanned", asText(prov.targets_scanned)],
-          ["ccadb_fetched_utc", asText(prov.ccadb_fetched_utc)],
-          ["ccadb_sha256", asText(prov.ccadb_sha256)],
-          ["cdn_cidrs_fetched_utc", asText(prov.cdn_cidrs_fetched_utc)],
-          ["cdn_cidrs_sha256", asText(prov.cdn_cidrs_sha256)],
-          ["scan_config", cfgText]
-        ];
+        const reachOverall = overall.reachable || 0;
+        const pqOverall = overall.pqc_hybrid_preferred || 0;
+        const reachOrigin = origin.reachable || 0;
+        const pqOrigin = origin.pqc_hybrid_preferred || 0;
+
+        const psb = summary.by_cohort && summary.by_cohort.india_rbi_psb ? summary.by_cohort.india_rbi_psb : null;
+        const psbOrigin = psb && psb.non_cdn_origin ? psb.non_cdn_origin : { pqc_hybrid_preferred: 0, reachable: 0 };
+        const psbOverall = psb && psb.overall ? psb.overall : { pqc_hybrid_preferred: 0, reachable: 0 };
+
+        const blockedAnyCount = state.records.filter((rec) => rec.model.p256AnyBlocked).length;
+        const postCutoffBlocked = state.records.filter((rec) => rec.model.p256PostMar15Expiry).length;
+        const cca = summary.by_cohort && summary.by_cohort.india_cca_licensed_cas ? summary.by_cohort.india_cca_licensed_cas.overall : null;
+        const ccaFail = active.cca_sec34_non_compliant || 0;
+        const ccaTotal = cca ? cca.reachable : 0;
+
+        const cells = isOrigin
+          ? [
+              {
+                k: "Non-CDN Origin PQC Adoption",
+                num: pctStr(pqOrigin, reachOrigin),
+                tone: "tone-pq",
+                sub: `${pqOrigin}/${reachOrigin} reachable`,
+                foot: `Drops from ${pctStr(pqOverall, reachOverall)} (${pqOverall}/${reachOverall}) when EDGE_CDN_TERMINATED hosts are removed.`
+              },
+              {
+                k: "India RBI PSBs (.bank.in Origin)",
+                num: `${psbOrigin.pqc_hybrid_preferred}/${psbOrigin.reachable}`,
+                tone: psbOrigin.pqc_hybrid_preferred === 0 ? "tone-bad" : "tone-pq",
+                sub: pctStr(psbOrigin.pqc_hybrid_preferred, psbOrigin.reachable),
+                foot: `Public Sector Bank origin PQC (${psbOverall.pqc_hybrid_preferred}/${psbOverall.reachable} overall includes CDN-fronted portals).`
+              },
+              {
+                k: "Non-CDN TLS 1.2 Surface",
+                num: String(origin.tls12_fallback_accepted || 0),
+                tone: "tone-warn",
+                sub: `${origin.classical_tls12_only || 0} TLS 1.2 only`,
+                foot: `${origin.classical_tls13_only || 0} negotiate classical TLS 1.3; ${origin.unreachable || 0} :443 unreachable across 2× retry.`
+              },
+              {
+                k: "India CCA §3.4 & SC-081v3",
+                num: `${ccaFail}/${ccaTotal}`,
+                tone: ccaFail > 0 ? "tone-bad" : "tone-pq",
+                sub: "CA portals without TLS 1.3",
+                foot: `${origin.sc081_violations || 0} SC-081v3 MUST violations on non-CDN endpoints.`
+              }
+            ]
+          : [
+              {
+                k: "Overall X25519MLKEM768",
+                num: pctStr(pqOverall, reachOverall),
+                tone: "tone-edge",
+                sub: `${pqOverall}/${reachOverall} reachable`,
+                foot: `Masks real origin posture: non-CDN origin PQC is only ${pctStr(pqOrigin, reachOrigin)} (${pqOrigin}/${reachOrigin}).`
+              },
+              {
+                k: "India RBI PSBs (Non-CDN Origin)",
+                num: `${psbOrigin.pqc_hybrid_preferred}/${psbOrigin.reachable}`,
+                tone: psbOrigin.pqc_hybrid_preferred === 0 ? "tone-bad" : "tone-pq",
+                sub: `${psbOverall.pqc_hybrid_preferred}/${psbOverall.reachable} overall`,
+                foot: `Only CDN-fronted PSB hosts negotiate PQC; 0 reachable non-CDN PSBs support ML-KEM.`
+              },
+              {
+                k: "2027-03-15 P-256 CA Blocked",
+                num: String(blockedAnyCount),
+                tone: blockedAnyCount > 0 ? "tone-bad" : "tone-pq",
+                sub: `${postCutoffBlocked} post-cutoff expiry`,
+                foot: `${overall.windows_2027_02_23_blocked || 0} Windows root-only blocked; ${overall.cross_sign_survives_any || 0} cross-sign rescues.`
+              },
+              {
+                k: "India CCA §3.4 TLS 1.3 Failures",
+                num: `${ccaFail}/${ccaTotal}`,
+                tone: ccaFail > 0 ? "tone-bad" : "tone-pq",
+                sub: `${overall.classical_tls12_only || 0} TLS 1.2-only total`,
+                foot: `${overall.sc081_violations || 0} SC-081v3 MUST violations; ${state.records.filter((r) => r.model.sc081 === "EXCEEDS_SHOULD_BUFFER").length} 199d+1s SHOULD advisories.`
+              }
+            ];
+
         const frag = document.createDocumentFragment();
-        for (const [label, value] of entries) {
-          const box = document.createElement("div");
-          box.className = "meta-item";
+        for (const c of cells) {
+          const cell = document.createElement("div");
+          cell.className = "stat-cell";
 
-          const k = document.createElement("span");
-          k.className = "meta-label";
-          k.textContent = label;
+          const k = document.createElement("div");
+          k.className = "stat-k";
+          k.textContent = c.k;
 
-          const v = document.createElement("span");
-          v.className = "meta-value";
-          v.textContent = value;
+          const nr = document.createElement("div");
+          nr.className = "stat-num-row";
+          const n = document.createElement("span");
+          n.className = `stat-num ${c.tone}`;
+          n.textContent = c.num;
+          const s = document.createElement("span");
+          s.className = "stat-sub";
+          s.textContent = c.sub;
+          nr.append(n, s);
 
-          box.append(k, v);
-          frag.append(box);
+          const f = document.createElement("div");
+          f.className = "stat-foot";
+          f.textContent = c.foot;
+
+          cell.append(k, nr, f);
+          frag.append(cell);
         }
-        el.provenanceGrid.replaceChildren(frag);
+        el.statMatrix.replaceChildren(frag);
       }
 
-      function activeSummaryBucket() {
-        const summary = state.data && state.data.summary ? state.data.summary : null;
-        if (!summary) {
-          return { bucket: null, label: "No summary block present" };
-        }
-        const cohort = el.filterCohort.value;
-        const viewKey = state.view === "non_cdn_origin" ? "non_cdn_origin" : "overall";
-        if (cohort) {
-          const cohortBucket = summary.by_cohort && summary.by_cohort[cohort] ? summary.by_cohort[cohort][viewKey] || null : null;
-          return {
-            bucket: cohortBucket,
-            label: `Showing summary.by_cohort["${cohort}"].${viewKey}`
+      function renderCohortChart() {
+        const byCohort = state.data && state.data.summary && state.data.summary.by_cohort ? state.data.summary.by_cohort : {};
+        const entries = Object.entries(byCohort).map(([key, bucket]) => {
+          const ov = bucket.overall || {};
+          const or = bucket.non_cdn_origin || {};
+          const ovPct = ov.reachable ? (ov.pqc_hybrid_preferred / ov.reachable) * 100 : 0;
+          const orPct = or.reachable ? (or.pqc_hybrid_preferred / or.reachable) * 100 : 0;
+          return { key, ov, or, ovPct, orPct };
+        });
+        entries.sort((a, b) => (b.ovPct - a.ovPct) || collator.compare(a.key, b.key));
+
+        const activeCohort = el.filterCohort.value;
+        const frag = document.createDocumentFragment();
+        for (const item of entries) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cohort-row";
+          btn.setAttribute("aria-pressed", String(activeCohort === item.key));
+          btn.addEventListener("click", () => {
+            el.filterCohort.value = el.filterCohort.value === item.key ? "" : item.key;
+            renderCohortChart();
+            applyFilters();
+          });
+
+          const meta = document.createElement("div");
+          meta.className = "cohort-meta";
+          const nm = document.createElement("span");
+          nm.className = "cohort-name";
+          nm.textContent = cohortLabel(item.key);
+          const ct = document.createElement("span");
+          ct.className = "cohort-count";
+          ct.textContent = `${item.ov.total || 0} total (${item.or.total || 0} non-CDN)`;
+          meta.append(nm, ct);
+
+          const tracks = document.createElement("div");
+          tracks.className = "dual-track";
+
+          const makeTrack = (num, den, pct, fillClass) => {
+            const line = document.createElement("div");
+            line.className = "track-line";
+            const rail = document.createElement("div");
+            rail.className = "track-rail";
+            const fill = document.createElement("div");
+            fill.className = `track-fill ${fillClass}`;
+            fill.style.inlineSize = `${Math.max(0, Math.min(100, pct)).toFixed(1)}%`;
+            rail.append(fill);
+
+            const val = document.createElement("div");
+            val.className = "track-val";
+            const strong = document.createElement("strong");
+            strong.textContent = den ? `${pct.toFixed(0)}%` : "n/a";
+            val.append(strong, document.createTextNode(den ? ` (${num}/${den})` : " (0)"));
+            line.append(rail, val);
+            return line;
           };
+
+          tracks.append(
+            makeTrack(item.ov.pqc_hybrid_preferred || 0, item.ov.reachable || 0, item.ovPct, "fill-overall"),
+            makeTrack(item.or.pqc_hybrid_preferred || 0, item.or.reachable || 0, item.orPct, "fill-origin")
+          );
+
+          btn.append(meta, tracks);
+          frag.append(btn);
         }
-        return {
-          bucket: summary[viewKey] || null,
-          label: `Showing summary.${viewKey}`
-        };
+        el.cohortBars.replaceChildren(frag);
       }
 
-      function renderSummary() {
-        const { bucket, label } = activeSummaryBucket();
-        const suffix = state.view === "non_cdn_origin"
-          ? " — excludes EDGE_CDN_TERMINATED targets so edge PQC masking does not obscure origin posture."
-          : " — includes all termination layers (edge CDN, cloud LB, and direct origin).";
-        el.summaryScopeNote.textContent = label + suffix;
+      function renderMixBar() {
+        const summary = state.data && state.data.summary ? state.data.summary : {};
+        const bucket = state.view === "non_cdn_origin" ? (summary.non_cdn_origin || {}) : (summary.overall || {});
+        const total = bucket.total || 0;
+        const segs = [
+          { label: "Hybrid PQC", val: bucket.pqc_hybrid_preferred || 0, cls: "mix-pq" },
+          { label: "Classical TLS 1.3", val: bucket.classical_tls13_only || 0, cls: "mix-c13" },
+          { label: "Classical TLS 1.2", val: bucket.classical_tls12_only || 0, cls: "mix-c12" },
+          { label: "Unreachable / MTU Drop", val: (bucket.unreachable || 0) + (bucket.pqc_middlebox_or_mtu_drop || 0), cls: "mix-down" }
+        ];
+
+        el.mixTitle.textContent = state.view === "non_cdn_origin"
+          ? "Protocol Mix (Non-CDN Origin Endpoints)"
+          : "Protocol Mix (All Endpoints)";
+        el.mixTotal.textContent = `${total} targets`;
+
+        const barFrag = document.createDocumentFragment();
+        const legFrag = document.createDocumentFragment();
+        for (const s of segs) {
+          if (s.val > 0 && total > 0) {
+            const seg = document.createElement("div");
+            seg.className = `mix-seg ${s.cls}`;
+            seg.style.flex = `${s.val} 0 0`;
+            seg.title = `${s.label}: ${s.val}/${total} (${pctStr(s.val, total)})`;
+            barFrag.append(seg);
+          }
+          const item = document.createElement("span");
+          item.className = "legend-item";
+          const sw = document.createElement("span");
+          sw.className = `swatch ${s.cls}`;
+          const st = document.createElement("strong");
+          st.textContent = String(s.val);
+          item.append(sw, document.createTextNode(`${s.label}: `), st);
+          legFrag.append(item);
+        }
+        el.mixBar.replaceChildren(barFrag);
+        el.mixLegend.replaceChildren(legFrag);
+      }
+
+      function renderSpotlight() {
+        const postCutoff = state.records.filter((r) => r.model.p256PostMar15Expiry).map((r) => r.model.host);
+        const allBlockedP256 = state.records.filter((r) => r.model.p256AnyBlocked).map((r) => r.model.host);
+        const ccaFails = state.records.filter((r) => r.model.cca === "NON_COMPLIANT_NO_TLS13").map((r) => r.model.host);
+        const anomalies = state.records
+          .filter((r) => r.model.probeARejected || r.model.chainIncomplete || r.model.pqcStatus === "UNREACHABLE_CONTROL_FAILED")
+          .map((r) => r.model.host);
+
+        const blocks = [
+          {
+            cls: "spot-bad",
+            title: `Post-Mar-15 P-256 Expiry Risk (${postCutoff.length} of ${allBlockedP256.length} blocked)`,
+            sub: "Certificates chaining via P-256 intermediates with notAfter > 2027-03-15 UTC; require active re-issuance before distrust.",
+            hosts: postCutoff.length ? postCutoff : allBlockedP256
+          },
+          {
+            cls: "spot-warn",
+            title: `India CCA §3.4 TLS 1.3 Non-Compliant (${ccaFails.length})`,
+            sub: "Licensed Certifying Authority portals under Dec 8, 2026 CCA Order negotiating TLS 1.2 without TLS 1.3.",
+            hosts: ccaFails
+          },
+          {
+            cls: "spot-edge",
+            title: `Wire Anomalies & Omitted Chains (${anomalies.length})`,
+            sub: "Classical Probe-A rejections, omitted wire intermediates rescued via CCADB/AIA, or 2× retry-confirmed timeouts.",
+            hosts: anomalies
+          }
+        ];
 
         const frag = document.createDocumentFragment();
-        for (const group of SUMMARY_GROUPS) {
-          const wrap = document.createElement("div");
+        for (const b of blocks) {
+          const card = document.createElement("article");
+          card.className = `spot-block ${b.cls}`;
+
           const h3 = document.createElement("h3");
-          h3.className = "kpi-group-title";
-          h3.textContent = group.title;
+          h3.className = "spot-title";
+          h3.textContent = b.title;
 
-          const grid = document.createElement("div");
-          grid.className = "kpi-grid";
+          const p = document.createElement("p");
+          p.className = "spot-sub";
+          p.textContent = b.sub;
 
-          for (const [key, title] of group.items) {
-            const tile = document.createElement("div");
-            tile.className = "kpi-tile";
-
-            const num = document.createElement("div");
-            num.className = "kpi-num";
-            const raw = bucket && Object.hasOwn(bucket, key) ? bucket[key] : null;
-            num.textContent = raw === null || raw === undefined ? "—" : String(raw);
-
-            const name = document.createElement("div");
-            name.className = "kpi-name";
-            name.textContent = `${title} (${key})`;
-
-            tile.append(num, name);
-            grid.append(tile);
+          const chips = document.createElement("div");
+          chips.className = "host-chips";
+          for (const host of b.hosts) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "host-chip";
+            chip.textContent = host;
+            chip.addEventListener("click", () => openInspector(host));
+            chips.append(chip);
+          }
+          if (!b.hosts.length) {
+            const none = document.createElement("span");
+            none.className = "stat-sub";
+            none.textContent = "None in this snapshot";
+            chips.append(none);
           }
 
-          wrap.append(h3, grid);
-          frag.append(wrap);
+          card.append(h3, p, chips);
+          frag.append(card);
         }
-        el.summaryGroups.replaceChildren(frag);
+        el.spotlightGrid.replaceChildren(frag);
       }
 
-      function populateCohortOptions(data) {
-        const set = new Set();
-        if (Array.isArray(data.results)) {
-          for (const row of data.results) {
-            if (row && row.cohort) {
-              set.add(String(row.cohort));
-            }
-          }
-        }
-        if (data.summary && data.summary.by_cohort) {
-          for (const key of Object.keys(data.summary.by_cohort)) {
-            if (key) {
-              set.add(key);
-            }
-          }
-        }
-        const sorted = [...set].sort((a, b) => collator.compare(a, b));
-        const frag = document.createDocumentFragment();
-        const def = document.createElement("option");
-        def.value = "";
-        def.textContent = "All cohorts";
-        frag.append(def);
-
-        for (const c of sorted) {
-          const opt = document.createElement("option");
-          opt.value = c;
-          opt.textContent = c;
-          frag.append(opt);
-        }
-        el.filterCohort.replaceChildren(frag);
-      }
-
+      /* Table Row Model & Formatting */
       function extractRowModel(r) {
         const probe = r && r.probe ? r.probe : {};
         const pki = r && r.pki ? r.pki : {};
         const cdn = r && r.cdn ? r.cdn : {};
+        const probeA = probe.probe_a || {};
+
+        const stores = [
+          { key: "W", name: "Windows 2027-02-23", verdict: asText(pki.windows_2027_02_23, "") },
+          { key: "C", name: "Chrome 2027-03-15", verdict: asText(pki.chrome_2027_03_15, "") },
+          { key: "E", name: "Edge 2027-03-15", verdict: asText(pki.edge_2027_03_15, "") },
+          { key: "F", name: "Firefox 2027-03-15", verdict: asText(pki.firefox_2027_03_15, "") },
+          { key: "A", name: "Apple 2027-03-15", verdict: asText(pki.apple_2027_03_15, "") }
+        ];
+        const p256AnyBlocked = stores.some((s) => s.verdict === "BLOCKED_P256_CA");
+        const notAfterStr = asText(pki.not_after_utc, "");
+        const p256PostMar15Expiry = p256AnyBlocked && notAfterStr && Date.parse(notAfterStr) > Date.parse("2027-03-15T00:00:00Z");
+
         return {
+          raw: r,
           host: asText(r && r.host, ""),
           cohort: asText(r && r.cohort, ""),
           retryConfirmed: Boolean(r && r.retry_confirmed),
           pqcStatus: asText(probe.pqc_kex_status, ""),
           groupName: asText(probe.negotiated_group_name, ""),
+          groupHex: asText(probe.negotiated_group_hex, ""),
+          tlsVersion: asText(probe.negotiated_tls_version, ""),
+          probeARejected: probeA.status === "FAILED" && probe.pqc_kex_status === "PQC_HYBRID_PREFERRED",
           downgradeSurface: asText(probe.downgrade_surface, ""),
-          windows: asText(pki.windows_2027_02_23, ""),
-          chrome: asText(pki.chrome_2027_03_15, ""),
-          edge: asText(pki.edge_2027_03_15, ""),
-          firefox: asText(pki.firefox_2027_03_15, ""),
-          apple: asText(pki.apple_2027_03_15, ""),
-          appleJan15: r && r.pki ? Boolean(pki.apple_jan15_signing_violation) : null,
+          stores,
+          p256AnyBlocked,
+          p256PostMar15Expiry,
+          notAfterStr,
+          validityDays: typeof pki.validity_days === "number" ? pki.validity_days : null,
           sc081: asText(pki.sc081_compliance, ""),
           cca: asText(pki.cca_sec34_tls13_status, ""),
+          chainIncomplete: Boolean(pki.server_chain_incomplete),
           terminationLayer: asText(cdn.termination_layer, ""),
           provider: asText(cdn.attributed_provider, "")
         };
       }
 
+      function makeTag(text, toneClass) {
+        const span = document.createElement("span");
+        span.className = toneClass ? `tag ${toneClass}` : "tag";
+        span.textContent = text;
+        return span;
+      }
+
       function buildTableRows(results) {
         state.records = [];
+        state.byHost.clear();
         const frag = document.createDocumentFragment();
+
         for (const item of results) {
           const m = extractRowModel(item);
+          state.byHost.set(m.host, item);
+
           const tr = document.createElement("tr");
 
+          // Col 1: Endpoint + Cohort subline
           const th = document.createElement("th");
           th.scope = "row";
-          th.textContent = asText(m.host);
+          const wrap = document.createElement("div");
+          wrap.className = "host-cell";
+
+          const hostBtn = document.createElement("button");
+          hostBtn.type = "button";
+          hostBtn.className = "host-btn";
+          hostBtn.textContent = m.host;
+          hostBtn.addEventListener("click", () => openInspector(m.host));
+
+          const sub = document.createElement("div");
+          sub.className = "host-sub";
+          sub.append(document.createTextNode(cohortShort(m.cohort)));
+          if (m.chainIncomplete) {
+            sub.append(makeTag("incomplete-chain", "tag-warn"));
+          }
+          if (m.retryConfirmed) {
+            sub.append(makeTag("retry-2x", "tag-bad"));
+          }
+          wrap.append(hostBtn, sub);
+          th.append(wrap);
           tr.append(th);
 
-          const addTextCell = (val) => {
-            const td = document.createElement("td");
-            td.dataset.value = val === null || val === undefined || val === "" ? "" : String(val);
-            td.textContent = asText(val);
-            tr.append(td);
-          };
+          // Col 2: Key Exchange
+          const tdKex = document.createElement("td");
+          tdKex.dataset.value = `${m.pqcStatus} ${m.groupName}`;
+          if (m.pqcStatus === "PQC_HYBRID_PREFERRED") {
+            tdKex.append(makeTag(`✓ ${m.groupName || "Hybrid"}`, "tag-pq"));
+          } else if (m.pqcStatus === "PQC_SUPPORTED_NOT_PREFERRED") {
+            tdKex.append(makeTag(`! ${m.groupName || "Not Preferred"}`, "tag-warn"));
+          } else if (m.pqcStatus === "CLASSICAL_TLS13_ONLY") {
+            tdKex.append(makeTag(`! ${m.groupName || "Classical 1.3"}`, "tag-warn"));
+          } else if (m.pqcStatus === "CLASSICAL_TLS12_ONLY") {
+            tdKex.append(makeTag(`✕ TLS 1.2 (${m.groupName || "None"})`, "tag-bad"));
+          } else {
+            tdKex.append(makeTag(`✕ ${m.pqcStatus}`, "tag-bad"));
+          }
+          if (m.probeARejected) {
+            const note = document.createElement("div");
+            note.className = "sub-detail";
+            note.textContent = "Probe-A classical rejected";
+            tdKex.append(note);
+          } else if (m.groupHex) {
+            const note = document.createElement("div");
+            note.className = "sub-detail";
+            note.textContent = `${m.tlsVersion} · ${m.groupHex}`;
+            tdKex.append(note);
+          }
+          tr.append(tdKex);
 
-          const addBadgeCell = (kind, val) => {
-            const td = document.createElement("td");
-            td.dataset.value = val === null || val === undefined ? "" : typeof val === "boolean" ? String(val) : asText(val, "");
-            td.append(createBadge(kind, val));
-            tr.append(td);
-          };
+          // Col 3: Downgrade
+          const tdDown = document.createElement("td");
+          tdDown.dataset.value = m.downgradeSurface;
+          if (m.downgradeSurface === "TLS13_ENFORCED_NO_TLS12") {
+            tdDown.append(makeTag("✓ TLS 1.3 only", "tag-pq"));
+          } else if (m.downgradeSurface === "TLS12_FALLBACK_ACCEPTED") {
+            tdDown.append(makeTag("TLS 1.2 fallback", "tag-warn"));
+          } else {
+            tdDown.append(makeTag(asText(m.downgradeSurface, "UNKNOWN"), ""));
+          }
+          tr.append(tdDown);
 
-          addTextCell(m.cohort);
-          addBadgeCell("bool", m.retryConfirmed);
-          addBadgeCell("pqc", m.pqcStatus);
-          addTextCell(m.groupName);
-          addBadgeCell("downgrade", m.downgradeSurface);
-          addBadgeCell("p256", m.windows);
-          addBadgeCell("p256", m.chrome);
-          addBadgeCell("p256", m.edge);
-          addBadgeCell("p256", m.firefox);
-          addBadgeCell("p256", m.apple);
-          addBadgeCell("bool", m.appleJan15);
-          addBadgeCell("sc081", m.sc081);
-          addBadgeCell("cca", m.cca);
-          addBadgeCell("cdn", m.terminationLayer);
-          addTextCell(m.provider);
+          // Col 4: 5-Store 2027 P-256 Matrix
+          const tdP256 = document.createElement("td");
+          const blockedStores = m.stores.filter((s) => s.verdict === "BLOCKED_P256_CA").length;
+          tdP256.dataset.value = `${blockedStores}_${m.notAfterStr}`;
+          const strip = document.createElement("div");
+          strip.className = "store-strip";
+          for (const st of m.stores) {
+            const pip = document.createElement("span");
+            let pipCls = "pip-na";
+            if (st.verdict === "CLEAN_NON_P256_CA") pipCls = "pip-ok";
+            else if (st.verdict === "CROSS_SIGN_SURVIVES_MIXED_PATHS") pipCls = "pip-cross";
+            else if (st.verdict === "BLOCKED_P256_CA") pipCls = "pip-bad";
+            pip.className = `store-pip ${pipCls}`;
+            pip.textContent = st.key;
+            pip.title = `${st.name}: ${st.verdict || "N/A"}`;
+            strip.append(pip);
+          }
+          tdP256.append(strip);
+          if (m.p256AnyBlocked && m.notAfterStr) {
+            const exp = document.createElement("div");
+            exp.className = "sub-detail";
+            exp.style.color = m.p256PostMar15Expiry ? "var(--bad)" : "var(--muted)";
+            exp.textContent = `${m.p256PostMar15Expiry ? "POST-MAR15 exp " : "exp "}${m.notAfterStr.slice(0, 10)}`;
+            tdP256.append(exp);
+          }
+          tr.append(tdP256);
+
+          // Col 5: Validity & India CCA Policy
+          const tdVal = document.createElement("td");
+          tdVal.dataset.value = m.validityDays !== null ? String(m.validityDays) : "-1";
+          if (m.cca === "NON_COMPLIANT_NO_TLS13") {
+            tdVal.append(makeTag("✕ CCA §3.4 Fail", "tag-bad"));
+          } else if (m.sc081 === "VIOLATES_MUST_CAP") {
+            tdVal.append(makeTag(`✕ ${m.validityDays.toFixed(0)}d MUST fail`, "tag-bad"));
+          } else if (m.sc081 === "EXCEEDS_SHOULD_BUFFER") {
+            tdVal.append(makeTag(`! ${m.validityDays.toFixed(2)}d >Should`, "tag-warn"));
+          } else if (m.validityDays !== null) {
+            tdVal.append(makeTag(`${Math.round(m.validityDays)}d · ${m.sc081 === "COMPLIANT_WITH_ISSUANCE_TIER" ? "OK" : m.sc081}`, "tag-pq"));
+          } else {
+            tdVal.append(makeTag("No cert", ""));
+          }
+          if (m.cca === "COMPLIANT_TLS13") {
+            const n = document.createElement("div");
+            n.className = "sub-detail";
+            n.textContent = "CCA §3.4 TLS 1.3 OK";
+            tdVal.append(n);
+          }
+          tr.append(tdVal);
+
+          // Col 6: Termination Layer & Provider
+          const tdTerm = document.createElement("td");
+          tdTerm.dataset.value = `${m.terminationLayer} ${m.provider}`;
+          if (m.terminationLayer === "EDGE_CDN_TERMINATED") {
+            tdTerm.append(makeTag(`Edge CDN · ${m.provider || "unknown"}`, "tag-edge"));
+          } else if (m.terminationLayer === "CLOUD_IAAS_OR_LB") {
+            tdTerm.append(makeTag(`Cloud LB · ${m.provider || "iaas"}`, ""));
+          } else if (m.terminationLayer === "ORIGIN_OR_SELF_HOSTED") {
+            tdTerm.append(makeTag("Origin / Direct", m.pqcStatus === "PQC_HYBRID_PREFERRED" ? "tag-pq" : ""));
+          } else {
+            tdTerm.append(makeTag("—", ""));
+          }
+          tr.append(tdTerm);
+
+          // Col 7: Inspect Button
+          const tdAct = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "inspect-btn";
+          btn.textContent = "Trace →";
+          btn.setAttribute("aria-label", `Inspect forensic trace for ${m.host}`);
+          btn.addEventListener("click", () => openInspector(m.host));
+          tdAct.append(btn);
+          tr.append(tdAct);
 
           state.records.push({ model: m, tr });
           frag.append(tr);
         }
+
+        const emptyRow = document.createElement("tr");
+        emptyRow.id = "empty-filter-row";
+        emptyRow.className = "empty-filter-row";
+        emptyRow.hidden = true;
+        const emptyTd = document.createElement("td");
+        emptyTd.colSpan = 7;
+        emptyTd.textContent = "No endpoints match the active filters or view layer.";
+        emptyRow.append(emptyTd);
+        frag.append(emptyRow);
+
         el.auditTbody.replaceChildren(frag);
       }
 
-      function matchesP256Filter(m, wanted) {
-        if (!wanted) {
-          return true;
+      function matchesPreset(m) {
+        switch (state.preset) {
+          case "pqc_pq":
+            return m.pqcStatus === "PQC_HYBRID_PREFERRED";
+          case "origin_gap":
+            return m.terminationLayer !== "EDGE_CDN_TERMINATED" && m.pqcStatus !== "PQC_HYBRID_PREFERRED";
+          case "p256_blocked":
+            return m.p256AnyBlocked;
+          case "tls12_only":
+            return m.pqcStatus === "CLASSICAL_TLS12_ONLY";
+          case "cca_fail":
+            return m.cca === "NON_COMPLIANT_NO_TLS13";
+          case "anomalies":
+            return m.retryConfirmed || m.probeARejected || m.chainIncomplete || m.sc081 === "EXCEEDS_SHOULD_BUFFER" || m.pqcStatus === "UNREACHABLE_CONTROL_FAILED";
+          default:
+            return true;
         }
-        if (wanted === "APPLE_JAN15_VIOLATION") {
-          return m.appleJan15 === true;
-        }
-        const stores = [m.windows, m.chrome, m.edge, m.firefox, m.apple];
-        if (wanted === "ALL_STORES_BLOCKED") {
-          return stores.every((s) => s === "BLOCKED_P256_CA");
-        }
-        return stores.includes(wanted);
       }
 
       function applyFilters() {
         const cohort = el.filterCohort.value;
-        const pqc = el.filterPqc.value;
-        const p256 = el.filterP256.value;
         const term = el.filterTermination.value;
         const q = el.filterSearch.value.trim().toLowerCase();
 
@@ -1273,35 +2199,35 @@
           const m = rec.model;
           const ok =
             (state.view !== "non_cdn_origin" || m.terminationLayer !== "EDGE_CDN_TERMINATED") &&
+            matchesPreset(m) &&
             (!cohort || m.cohort === cohort) &&
-            (!pqc || m.pqcStatus === pqc) &&
-            matchesP256Filter(m, p256) &&
             (!term || m.terminationLayer === term) &&
-            (!q || m.host.toLowerCase().includes(q));
+            (!q || m.host.toLowerCase().includes(q) || m.provider.toLowerCase().includes(q));
           rec.tr.hidden = !ok;
-          if (ok) {
-            visible += 1;
-          }
+          if (ok) visible += 1;
         }
+
+        const emptyRow = document.getElementById("empty-filter-row");
+        if (emptyRow) emptyRow.hidden = visible > 0;
+
         el.rowCountNote.textContent = `Showing ${visible} of ${state.records.length} targets`;
         el.tableStatus.textContent = `Showing ${visible} of ${state.records.length} targets`;
-        renderSummary();
+        renderSignalBoard();
+        renderMixBar();
       }
 
       function reorderRows(orderedRows) {
         const move = Object.hasOwn(Element.prototype, "moveBefore")
           ? (node) => el.auditTbody.moveBefore(node, null)
           : (node) => el.auditTbody.append(node);
-        for (const row of orderedRows) {
-          move(row);
-        }
+        for (const row of orderedRows) move(row);
+        const emptyRow = document.getElementById("empty-filter-row");
+        if (emptyRow) move(emptyRow);
       }
 
       function sortBy(button) {
         const th = button.closest("th");
-        if (!th) {
-          return;
-        }
+        if (!th) return;
         const direction = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
         for (const header of el.auditTable.tHead.rows[0].cells) {
           header.removeAttribute("aria-sort");
@@ -1309,15 +2235,20 @@
         th.setAttribute("aria-sort", direction);
 
         const colIdx = th.cellIndex;
+        const colType = th.dataset.type || "text";
         const factor = direction === "ascending" ? 1 : -1;
-        const rows = [...el.auditTbody.rows];
+        const rows = [...el.auditTbody.rows].filter((r) => r.id !== "empty-filter-row");
         const keyed = rows.map((row) => {
           const cell = row.cells[colIdx];
           const val = cell.dataset.value !== undefined ? cell.dataset.value : cell.textContent.trim();
           return { row, val };
         });
-        keyed.sort((a, b) => factor * collator.compare(a.val, b.val));
-        const ordered = keyed.map((entry) => entry.row);
+
+        keyed.sort((a, b) => {
+          if (colType === "number") return factor * (Number(a.val) - Number(b.val));
+          return factor * collator.compare(a.val, b.val);
+        });
+        const ordered = keyed.map((e) => e.row);
 
         const update = () => reorderRows(ordered);
         if (ordered.length <= 250 && el.auditTable.startViewTransition) {
@@ -1330,6 +2261,222 @@
         el.tableStatus.textContent = `Sorted by ${button.textContent.trim()}, ${direction}, ${ordered.length} rows`;
       }
 
+      /* Native <dialog> Forensic Host Inspector */
+      function makeKVGrid(items) {
+        const grid = document.createElement("div");
+        grid.className = "dlg-kv-grid";
+        for (const [k, v] of items) {
+          const box = document.createElement("div");
+          const lbl = document.createElement("div");
+          lbl.className = "prov-k";
+          lbl.textContent = k;
+          const val = document.createElement("div");
+          val.className = "prov-v";
+          val.textContent = asText(v);
+          box.append(lbl, val);
+          grid.append(box);
+        }
+        return grid;
+      }
+
+      function makeMiniTable(headers, rowsData) {
+        const wrap = document.createElement("div");
+        wrap.className = "mini-table-wrap";
+        const tbl = document.createElement("table");
+        tbl.className = "mini-table";
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        for (const h of headers) {
+          const th = document.createElement("th");
+          th.textContent = h;
+          hr.append(th);
+        }
+        thead.append(hr);
+        const tbody = document.createElement("tbody");
+        for (const row of rowsData) {
+          const tr = document.createElement("tr");
+          for (const cell of row) {
+            const td = document.createElement("td");
+            td.className = "mono";
+            td.textContent = asText(cell);
+            tr.append(td);
+          }
+          tbody.append(tr);
+        }
+        tbl.append(thead, tbody);
+        wrap.append(tbl);
+        return wrap;
+      }
+
+      function openInspector(host) {
+        const r = state.byHost.get(host);
+        if (!r) return;
+
+        const probe = r.probe || {};
+        const pki = r.pki || {};
+        const cdn = r.cdn || {};
+
+        el.dialogTitle.textContent = r.host;
+        el.dialogSub.textContent = `${cohortLabel(r.cohort)} · Pinned IP ${asText(probe.pinned_ip)} (${asText(probe.ip_family, "ipv4")}) · Scanned ${asText(r.scanned_utc)}`;
+
+        const frag = document.createDocumentFragment();
+
+        // 1. Probes A-D
+        const secProbe = document.createElement("section");
+        const hProbe = document.createElement("h2");
+        hProbe.className = "dlg-sec-title";
+        hProbe.textContent = "Causal TLS Handshake Trace (Probes A–D)";
+        const probeRows = [probe.probe_a, probe.probe_b, probe.probe_c, probe.probe_d]
+          .filter(Boolean)
+          .map((p) => {
+            const w = p.wire || {};
+            const ch = w.client_hello_bytes ? `${w.client_hello_bytes} B${w.multi_segment_client_hello ? " (>MSS)" : ""}` : "—";
+            const outcome = p.status === "OK"
+              ? `${asText(p.tls_version)} · ${asText(p.curve_name)} (${asText(p.curve_hex)})`
+              : `${asText(w.failure_kind, "ERR")}: ${asText(w.alert_name || p.error)}`;
+            return [
+              p.name,
+              p.status,
+              outcome,
+              asText(p.cipher_suite),
+              ch,
+              w.hello_retry_request ? "Yes" : "No",
+              p.latency_ms !== undefined ? `${p.latency_ms} ms` : "—"
+            ];
+          });
+        secProbe.append(hProbe, makeMiniTable(["Probe", "Status", "Negotiated / Failure", "Cipher", "ClientHello", "HRR", "RTT"], probeRows));
+        frag.append(secProbe);
+
+        // 2. X.509 & 2027 Root Store Verdicts
+        const secPki = document.createElement("section");
+        const hPki = document.createElement("h2");
+        hPki.className = "dlg-sec-title";
+        hPki.textContent = "Leaf Certificate, SC-081v3 & 5-Store CCADB V5 Matrix";
+        const pkiKv = makeKVGrid([
+          ["Leaf Subject / Key", `${asText(pki.leaf_subject)} (${asText(pki.leaf_key_type)})`],
+          ["Leaf Issuer", asText(pki.leaf_issuer)],
+          ["Validity Window (UTC)", `${asText(pki.not_before_utc)} → ${asText(pki.not_after_utc)}`],
+          ["SC-081v3 Math", `${asText(pki.validity_inclusive_seconds)} s (${typeof pki.validity_days === "number" ? pki.validity_days.toFixed(4) : "—"} d / ${asText(pki.applicable_cap_days)} d cap) · ${asText(pki.sc081_compliance)}`],
+          ["Lifecycle / Wire Chain", `${asText(pki.lifecycle_agility_tier)} · incomplete=${asText(pki.server_chain_incomplete)}`],
+          ["India CCA §3.4", asText(pki.cca_sec34_tls13_status)]
+        ]);
+        secPki.append(hPki, pkiKv);
+
+        const sd = pki.store_details || {};
+        const storeRows = ["windows", "chrome", "edge", "firefox", "apple"].map((stKey) => {
+          const d = sd[stKey] || {};
+          return [
+            stKey.toUpperCase(),
+            asText(d.verdict),
+            d.total_valid_chains !== undefined ? `${d.untainted_chains}/${d.total_valid_chains} clean (${d.tainted_chains} P-256)` : "—",
+            asText(d.blocked_scope, "NONE"),
+            asText(d.verified_root_cn)
+          ];
+        });
+        const storeWrap = makeMiniTable(["Store", "Verdict", "Valid Paths (Clean/Total)", "Taint Scope", "Verified Root CN"], storeRows);
+        storeWrap.style.marginTop = "0.75rem";
+        secPki.append(storeWrap);
+
+        if (Array.isArray(pki.ca_certs) && pki.ca_certs.length) {
+          const caWrap = makeMiniTable(
+            ["Role", "CA Subject CN", "Key Type", "P-256 CA?", "SHA-256 Digest"],
+            pki.ca_certs.map((c) => [c.role, c.subject_cn, c.key_type, String(Boolean(c.is_p256)), c.sha256])
+          );
+          caWrap.style.marginTop = "0.75rem";
+          secPki.append(caWrap);
+        }
+        frag.append(secPki);
+
+        // 3. CDN Attribution & Policy Notes
+        const secCdn = document.createElement("section");
+        const hCdn = document.createElement("h2");
+        hCdn.className = "dlg-sec-title";
+        hCdn.textContent = "5-Signal Termination Attribution & Advisories";
+        secCdn.append(hCdn, makeKVGrid([
+          ["Termination Layer", asText(cdn.termination_layer)],
+          ["Origin PQC Visibility", asText(cdn.origin_pqc_visibility)],
+          ["Attributed Provider", asText(cdn.attributed_provider)],
+          ["ASN / BGP Prefix", `${Array.isArray(cdn.origin_asns) && cdn.origin_asns.length ? "AS" + cdn.origin_asns.join(", AS") : "—"} · ${asText(cdn.bgp_prefix)}`],
+          ["CNAME Target", asText(cdn.cname)],
+          ["HTTP Status", asText(cdn.http_status)]
+        ]));
+
+        if (Array.isArray(cdn.signals) && cdn.signals.length) {
+          const sigWrap = makeMiniTable(
+            ["Signal", "Tier", "Provider", "Evidence (PoP-Redacted)"],
+            cdn.signals.map((s) => [s.signal, s.tier, s.provider, s.evidence])
+          );
+          sigWrap.style.marginTop = "0.75rem";
+          secCdn.append(sigWrap);
+        }
+
+        if (Array.isArray(pki.certin_ciad_2026_0063_notes) && pki.certin_ciad_2026_0063_notes.length) {
+          const ul = document.createElement("ul");
+          ul.className = "notes-list";
+          ul.style.marginTop = "0.75rem";
+          for (const note of pki.certin_ciad_2026_0063_notes) {
+            const li = document.createElement("li");
+            li.textContent = note;
+            ul.append(li);
+          }
+          secCdn.append(ul);
+        }
+        frag.append(secCdn);
+
+        el.dialogBody.replaceChildren(frag);
+        el.hostDialog.showModal();
+      }
+
+      function renderProvenance(data) {
+        const prov = data.provenance || {};
+        const items = [
+          ["generated_utc", data.generated_utc],
+          ["tool_version", data.tool_version],
+          ["targets_scanned", `${prov.targets_scanned} / ${prov.targets_total} (excluded: ${prov.targets_excluded})`],
+          ["ccadb_fetched_utc", prov.ccadb_fetched_utc],
+          ["ccadb_sha256", prov.ccadb_sha256],
+          ["cdn_cidrs_fetched_utc", prov.cdn_cidrs_fetched_utc],
+          ["cdn_cidrs_sha256", prov.cdn_cidrs_sha256],
+          ["scan_config", data.scan_config ? JSON.stringify(data.scan_config) : "—"]
+        ];
+        const frag = document.createDocumentFragment();
+        for (const [label, value] of items) {
+          const box = document.createElement("div");
+          const k = document.createElement("div");
+          k.className = "prov-k";
+          k.textContent = label;
+          const v = document.createElement("div");
+          v.className = "prov-v";
+          v.textContent = asText(value);
+          box.append(k, v);
+          frag.append(box);
+        }
+        el.provenanceGrid.replaceChildren(frag);
+      }
+
+      function populateCohortOptions(data) {
+        const set = new Set();
+        if (Array.isArray(data.results)) {
+          for (const r of data.results) if (r && r.cohort) set.add(String(r.cohort));
+        }
+        if (data.summary && data.summary.by_cohort) {
+          for (const key of Object.keys(data.summary.by_cohort)) if (key) set.add(key);
+        }
+        const sorted = [...set].sort((a, b) => collator.compare(cohortLabel(a), cohortLabel(b)));
+        const frag = document.createDocumentFragment();
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "All cohorts";
+        frag.append(def);
+        for (const key of sorted) {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = cohortLabel(key);
+          frag.append(opt);
+        }
+        el.filterCohort.replaceChildren(frag);
+      }
+
       function setView(mode) {
         state.view = mode;
         el.viewOverall.setAttribute("aria-pressed", String(mode === "overall"));
@@ -1337,19 +2484,27 @@
         applyFilters();
       }
 
+      function setPreset(preset) {
+        if (!PRESETS.has(preset)) return;
+        state.preset = preset;
+        for (const chip of el.presetRow.querySelectorAll(".preset-chip")) {
+          chip.setAttribute("aria-pressed", String(chip.dataset.preset === preset));
+        }
+        applyFilters();
+      }
+
       function showEmptyState(reasonText) {
         el.emptyReason.textContent = reasonText;
         el.emptyState.hidden = false;
         el.dashboardContent.hidden = true;
-        renderCountdowns();
+        el.mastheadStamp.textContent = "No active dataset";
       }
 
       async function loadLatest() {
         try {
           renderCountdowns();
-        } catch (_) {
-          // Do not block dataset loading if reference clock rendering fails.
-        }
+        } catch (_) {}
+
         try {
           const resp = await fetch("./data/latest.json", { cache: "no-store" });
           if (!resp.ok) {
@@ -1362,12 +2517,16 @@
             return;
           }
           state.data = data;
+          const prov = data.provenance || {};
+          el.mastheadStamp.textContent = `${asText(data.generated_utc)} · ${asText(prov.targets_scanned, data.results.length)} targets · ${asText(data.scan_config && data.scan_config.ip_family, "ipv4")}`;
           el.emptyState.hidden = true;
           el.dashboardContent.hidden = false;
-          renderCountdowns();
-          renderProvenance(data);
+
           populateCohortOptions(data);
           buildTableRows(data.results);
+          renderProvenance(data);
+          renderCohortChart();
+          renderSpotlight();
           applyFilters();
         } catch (err) {
           showEmptyState(`Could not load ./data/latest.json (${err && err.message ? err.message : "fetch error"}).`);
@@ -1377,31 +2536,57 @@
       el.viewOverall.addEventListener("click", () => setView("overall"));
       el.viewNonCdn.addEventListener("click", () => setView("non_cdn_origin"));
 
-      for (const ctrl of [el.filterCohort, el.filterPqc, el.filterP256, el.filterTermination]) {
-        ctrl.addEventListener("change", applyFilters);
-      }
+      el.presetRow.addEventListener("click", (event) => {
+        const chip = event.target.closest(".preset-chip");
+        if (chip && chip.dataset.preset) setPreset(chip.dataset.preset);
+      });
+
+      el.filterCohort.addEventListener("change", () => {
+        renderCohortChart();
+        applyFilters();
+      });
+      el.filterTermination.addEventListener("change", applyFilters);
       el.filterSearch.addEventListener("input", applyFilters);
       el.resetFilters.addEventListener("click", () => {
         el.filterCohort.value = "";
-        el.filterPqc.value = "";
-        el.filterP256.value = "";
         el.filterTermination.value = "";
         el.filterSearch.value = "";
+        setPreset("all");
         setView("overall");
+        renderCohortChart();
       });
 
       el.auditTable.addEventListener("command", (event) => {
-        if (event.command === "--sort" && event.source) {
-          sortBy(event.source);
-        }
+        if (event.command === "--sort" && event.source) sortBy(event.source);
       });
       if (!("commandForElement" in HTMLButtonElement.prototype)) {
         for (const button of el.auditTable.tHead.querySelectorAll('button[command="--sort"]')) {
           button.addEventListener("click", () => sortBy(button));
         }
+        for (const opener of document.querySelectorAll('button[command="show-modal"][commandfor]')) {
+          opener.addEventListener("click", () => {
+            const dlg = document.getElementById(opener.getAttribute("commandfor"));
+            if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+          });
+        }
       }
 
-      setInterval(renderCountdowns, 60000);
+      /* Safari closedby="any" light-dismiss fallback */
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e, dlg); });
+          dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+        }
+      }
+
+      setInterval(() => {
+        try { renderCountdowns(); } catch (_) {}
+      }, 60000);
       loadLatest();
     })();
   </script>
