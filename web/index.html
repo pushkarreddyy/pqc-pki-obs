@@ -165,6 +165,10 @@
       white-space: nowrap;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .shell {
       max-inline-size: 92rem;
       margin-inline: auto;
@@ -949,18 +953,22 @@
       }
 
       function computeDiffParts(nowMs, targetIso) {
-        if (typeof Temporal !== "undefined") {
-          const nowInst = Temporal.Instant.fromEpochMilliseconds(Math.trunc(nowMs));
-          const targetInst = Temporal.Instant.from(targetIso);
-          const dur = nowInst.until(targetInst, { largestUnit: "day", smallestUnit: "minute" });
-          const past = dur.sign <= 0;
-          const abs = dur.abs();
-          return {
-            past,
-            days: abs.days,
-            hours: abs.hours,
-            minutes: abs.minutes
-          };
+        if (typeof Temporal !== "undefined" && typeof Temporal.Instant === "function") {
+          try {
+            const nowZdt = Temporal.Instant.fromEpochMilliseconds(Math.trunc(nowMs)).toZonedDateTimeISO("UTC");
+            const targetZdt = Temporal.Instant.from(targetIso).toZonedDateTimeISO("UTC");
+            const dur = nowZdt.until(targetZdt, { largestUnit: "day", smallestUnit: "minute" });
+            const past = dur.sign <= 0;
+            const abs = dur.abs();
+            return {
+              past,
+              days: abs.days,
+              hours: abs.hours,
+              minutes: abs.minutes
+            };
+          } catch (_) {
+            // Fall back to deterministic epoch delta below.
+          }
         }
         const diffMs = Date.parse(targetIso) - nowMs;
         const past = diffMs <= 0;
@@ -1337,7 +1345,11 @@
       }
 
       async function loadLatest() {
-        renderCountdowns();
+        try {
+          renderCountdowns();
+        } catch (_) {
+          // Do not block dataset loading if reference clock rendering fails.
+        }
         try {
           const resp = await fetch("./data/latest.json", { cache: "no-store" });
           if (!resp.ok) {
